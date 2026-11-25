@@ -2,7 +2,9 @@
 title: "PRUEBA 1 MTF"
 author: "MTF"
 date: "2026-11-25"
-output: html_document
+output: 
+  github_document:
+    html_preview: false
 ---
 
 ```{r setup, include=FALSE}
