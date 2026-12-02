@@ -1,10 +1,14 @@
 ---
-title: "PRUEBA 1 MTF"
-author: "MTF"
-date: "2026-11-25"
+title: "PREDICCIÓN DE LA ESPERANZA DE VIDA DEL PEZ COMETA DORADO"
+author: "Lucia Bolivar Perez\ Maria Gonzalez Martin\ Sofia Ibarra Andreu\ María Torres Fernández"
+date: "2026-12-16"
 output: 
-  github_document:
+  github_document: 
     html_preview: false
+  html_document:
+    toc: true
+    number_sections: true
+    
 ---
 
 ```{r setup, include=FALSE}
@@ -13,24 +17,25 @@ knitr::opts_chunk$set(echo = TRUE)
 
 ## R Markdown
 
-estoy modificando el archivo
+Código utilizado para seleccionar las variables a tener en cuenta 
 
-los peces
+```{verbatim}
+library(dplyr)
 
-This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+datos <- read.csv("fish_data.csv")
 
-When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+datos_cortados <- datos |> 
+  select(average_length.inches.., average_weight.inches.., habitat, ph_of_water, life_span)
 
-```{r cars}
-summary(cars)
+write.csv(datos_cortados, "datos_cortados.csv", row.names = FALSE)
 ```
 
-## Including Plots
+A partir de aquí trabajamos con los datos y variables seleccionadas
 
-You can also embed plots, for example:
 
-```{r pressure, echo=FALSE}
-plot(pressure)
-```
 
-Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
+
+
+
+
+
