@@ -1,39 +1,59 @@
-PRUEBA 1 MTF
+PREDICCIÓN DE LA ESPERANZA DE VIDA DEL PEZ COMETA DORADO
 ================
-MTF
-2026-11-25
+Lucia Bolivar Perez Maria Gonzalez Martin Sofia Ibarra Andreu María
+Torres Fernández
+2026-12-16
 
-## R Markdown
+# Introducción
 
-estoy modificando el archivo
+El Goldfish Cometa (***Carassius auratus***) es un pez de agua dulce con
+una amplia gama de coloraciones y con aleta de cola larga y única.
+Normalmente crece hasta una longitud de 10–12 pulgadas (25–30 cm) en
+cautiverio, aunque en estanques al aire libre con suficiente espacio,
+pueden alcanzar hasta 14 pulgadas (35 cm). Con el cuidado adecuado,
+pueden vivir de 10 a 15 años, y algunos ejemplares han sido conocidos
+por vivir incluso más, superando los 20 años en entornos bien
+mantenidos.
 
-los peces
+Distinguir entre machos y hembras puede ser un desafío (Sirve para
+justificar variable que tiene valores perdidos).  
+Los Goldfish Cometa prefieren agua fresca y limpia y son más adecuados
+para estanques al aire libre o acuarios espaciosos. Su naturaleza
+robusta le permite adaptarse a varios entornos, aunque el espacio
+adecuado y el agua limpia son esenciales. Las condiciones óptimas
+incluyen
 
-This is an R Markdown document. Markdown is a simple formatting syntax
-for authoring HTML, PDF, and MS Word documents. For more details on
-using R Markdown see <http://rmarkdown.rstudio.com>.
+- Temperatura: 18–24°C
+- pH: 6.5–8.0
+- Dureza: Moderada (5–19 dGH)
 
-When you click the **Knit** button a document will be generated that
-includes both content as well as the output of any embedded R code
-chunks within the document. You can embed an R code chunk like this:
+Una buena filtración es crucial, ya que los goldfish producen una
+cantidad considerable de desechos. Los cambios regulares de agua y un
+ciclo de nitrógeno estable son clave para mantener la salud.
 
-``` r
-summary(cars)
+Código utilizado para seleccionar las variables a tener en cuenta
+
+``` default
+library(dplyr)
+
+datos <- read.csv("fish_data.csv")
+
+datos_cortados <- datos |> 
+  select(average_length.inches.., average_weight.inches.., habitat, ph_of_water, life_span)
+
+write.csv(datos_cortados, "datos_cortados.csv", row.names = FALSE)
 ```
 
-    ##      speed           dist       
-    ##  Min.   : 4.0   Min.   :  2.00  
-    ##  1st Qu.:12.0   1st Qu.: 26.00  
-    ##  Median :15.0   Median : 36.00  
-    ##  Mean   :15.4   Mean   : 42.98  
-    ##  3rd Qu.:19.0   3rd Qu.: 56.00  
-    ##  Max.   :25.0   Max.   :120.00
+A partir de aquí trabajamos con los datos y variables seleccionadas
 
-## Including Plots
+# Materiales y métodos
 
-You can also embed plots, for example:
+# Resultados
 
-![](index_files/figure-gfm/pressure-1.png)<!-- -->
+# Conclusión
 
-Note that the `echo = FALSE` parameter was added to the code chunk to
-prevent printing of the R code that generated the plot.
+# Referencias bibliográficas
+
+Para elaborar este informe se ha utilizado el software R \[@R-base\] y
+los paquetes *dplyr* \[@R-dplyr\], *ggplot2* \[@R-ggplot2\] y *knitr*
+\[@R-knitr\].

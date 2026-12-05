@@ -1,36 +1,64 @@
 ---
-title: "PRUEBA 1 MTF"
-author: "MTF"
-date: "2026-11-25"
+title: "PREDICCIÓN DE LA ESPERANZA DE VIDA DEL PEZ COMETA DORADO"
+author: "Lucia Bolivar Perez\ Maria Gonzalez Martin\ Sofia Ibarra Andreu\ María Torres Fernández"
+date: "2026-12-16"
 output: 
-  github_document:
+  github_document: 
     html_preview: false
+  html_document:
+    toc: true
+    number_sections: true
+    
 ---
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
 ```
 
-## R Markdown
-
-estoy modificando el archivo
-
-los peces
-
-This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
-
-When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
-
-```{r cars}
-summary(cars)
+```{r librerias, include=FALSE}
+knitr::write_bib(c(.packages(), 'knitr', 'ggplot2','dplyr'), 'libraries.bib')
 ```
 
-## Including Plots
+# Introducción
+El Goldfish Cometa (***Carassius auratus***) es un pez de agua dulce con una amplia gama de coloraciones y con aleta de cola larga y única. 
+Normalmente crece hasta una longitud de 10–12 pulgadas (25–30 cm) en cautiverio, aunque en estanques al aire libre con suficiente espacio, pueden alcanzar hasta 14 pulgadas (35 cm). Con el cuidado adecuado, pueden vivir de 10 a 15 años, y algunos ejemplares han sido conocidos por vivir incluso más, superando los 20 años en entornos bien mantenidos.
 
-You can also embed plots, for example:
+Distinguir entre machos y hembras puede ser un desafío (Sirve para justificar variable que tiene valores perdidos).\
+Los Goldfish Cometa prefieren agua fresca y limpia y son más adecuados para estanques al aire libre o acuarios espaciosos. Su naturaleza robusta le permite adaptarse a varios entornos, aunque el espacio adecuado y el agua limpia son esenciales. Las condiciones óptimas incluyen
 
-```{r pressure, echo=FALSE}
-plot(pressure)
+- Temperatura: 18–24°C
+- pH: 6.5–8.0
+- Dureza: Moderada (5–19 dGH)
+
+Una buena filtración es crucial, ya que los goldfish producen una cantidad considerable de desechos. Los cambios regulares de agua y un ciclo de nitrógeno estable son clave para mantener la salud. 
+
+Código utilizado para seleccionar las variables a tener en cuenta 
+
+```{verbatim}
+library(dplyr)
+
+datos <- read.csv("fish_data.csv")
+
+datos_cortados <- datos |> 
+  select(average_length.inches.., average_weight.inches.., habitat, ph_of_water, life_span)
+
+write.csv(datos_cortados, "datos_cortados.csv", row.names = FALSE)
 ```
 
-Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
+A partir de aquí trabajamos con los datos y variables seleccionadas
+
+
+# Materiales y  métodos
+
+# Resultados
+
+# Conclusión
+
+# Referencias bibliográficas
+Para elaborar este informe se ha utilizado el software R [@R-base] y los paquetes *dplyr* [@R-dplyr], *ggplot2* [@R-ggplot2] y *knitr* [@R-knitr].
+
+
+
+
+
+
