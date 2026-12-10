@@ -16,7 +16,7 @@ por vivir incluso más, superando los 20 años en entornos bien
 mantenidos.
 
 Distinguir entre machos y hembras puede ser un desafío (Sirve para
-justificar variable que tiene valores perdidos).  
+justificar variable que tiene valores perdidos).\
 Los Goldfish Cometa prefieren agua fresca y limpia y son más adecuados
 para estanques al aire libre o acuarios espaciosos. Su naturaleza
 robusta le permite adaptarse a varios entornos, aunque el espacio
@@ -31,7 +31,7 @@ Una buena filtración es crucial, ya que los goldfish producen una
 cantidad considerable de desechos. Los cambios regulares de agua y un
 ciclo de nitrógeno estable son clave para mantener la salud.
 
-Código utilizado para seleccionar las variables a tener en cuenta
+Codigo utilizado para recortar las variables a analizar:
 
 ``` default
 library(dplyr)
@@ -44,9 +44,26 @@ datos_cortados <- datos |>
 write.csv(datos_cortados, "datos_cortados.csv", row.names = FALSE)
 ```
 
-A partir de aquí trabajamos con los datos y variables seleccionadas
-
 # Materiales y métodos
+
+Análisis de la realción entre el ***peso*** y la ***esperanza de vida***
+
+En este caso, se evaluará cómo y en qué proporción afecta el peso a la
+esperanza de vida de la especie goldfish cometa. Para ello se
+desarrollarán dos hipótesis:
+
+    *Hipótesis nula:* El peso no guarda una relación estadistícamente significativa con la esperanza de vida
+    Hipótesis alternativa: El peso influye significativamente en la esperanza de vida
+
+``` r
+variables <- read.csv("datos_cortados.csv") 
+  
+peso_y_esperanza <- variables |> dplyr::select(average_weight.inches.., life_span)
+
+boxplot(peso_y_esperanza$average_weight.inches.., main = "outliers en peso")
+```
+
+![](index_files/figure-gfm/unnamed-chunk-2-1.png)<!-- -->
 
 # Resultados
 
