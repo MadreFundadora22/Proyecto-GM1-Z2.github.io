@@ -12,11 +12,16 @@ output:
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+
+library(dplyr)
+library(ggplot2)
+library(knitr)
+library(car)
 ```
 
 ```{r librerias, include=FALSE}
-knitr::write_bib(c(.packages(), 'knitr', 'ggplot2','dplyr'), 'libraries.bib')
+knitr::write_bib(c(.packages(), 'knitr','ggplot2','dplyr'), 'libraries.bib')
 ```
 
 # Introducción
@@ -33,47 +38,149 @@ Los Goldfish Cometa prefieren agua fresca y limpia y son más adecuados para est
 Una buena filtración es crucial, ya que los goldfish producen una cantidad considerable de desechos. Los cambios regulares de agua y un ciclo de nitrógeno estable son clave para mantener la salud. 
 
 
-Codigo utilizado para recortar las variables a analizar: 
-
-```{verbatim}
-library(dplyr)
-
+```{r datos}
 datos <- read.csv("fish_data.csv")
+```
 
+La siguiente tabla muestra los diez primeros registros del conjunto de datos `fish_data`
+
+```{r tabla-datos, echo=FALSE}
+knitr::kable(head(datos, 10),
+  caption = "Tabla 1. Primeras diez filas del dataset ", 
+  align = 'c')
+```
+
+Código utilizado para seleccionar las variables a tener en cuenta.
+
+```{r datoscortados}
 datos_cortados <- datos |> 
   select(average_length.inches.., average_weight.inches.., habitat, ph_of_water, life_span)
 
 write.csv(datos_cortados, "datos_cortados.csv", row.names = FALSE)
+
 ```
 
+A partir de aquí trabajamos con los datos y variables seleccionadas.
 
 # Materiales y  métodos
-
-Análisis de la realción entre el ***peso*** y la ***esperanza de vida***
-
-En este caso, se evaluará cómo y en qué proporción afecta el peso a la esperanza de vida de la especie goldfish cometa. Para ello se desarrollarán dos hipótesis: 
-
-    *Hipótesis nula:* El peso no guarda una relación estadistícamente significativa con la esperanza de vida
-    Hipótesis alternativa: El peso influye significativamente en la esperanza de vida
-
-```{r}
-variables <- read.csv("datos_cortados.csv") 
-  
-peso_y_esperanza <- variables |> dplyr::select(average_weight.inches.., life_span)
-
-boxplot(peso_y_esperanza$average_weight.inches.., main = "outliers en peso")
-```
 
 
 
 # Resultados
 
+## Relación pH con hábitat
+Para analizar la relación entre el pH del agua y el hábitat tenemos en cuenta que son dos tipos de variables diferentes.
+
+- pH (ph_of_water): variable cuantitativa.
+- Hábitat (habitat): variable cualitativa
+
+Por tanto, aquí no utilizariamos una correlación de Pearson ya que lo que queremos comprobar es si el pH del agua cambia dependiendo del tipo de hábitat.
+
+### Hipótesis
+
+H0 (hipótesis nula): No existen diferencias estadísticamente significativas en el pH del agua entre los distintos tipos de hábitat.
+
+H1 (hipótesis alternativa): Existen diferencias estadísticamente significativas en el pH del agua entre al menos dos tipos de hábitat.
+
+### Metodología pH y habitat
+
+Se utiliza un gráfico de violín para comparar la distribución de los valores de pH en los diferentes hábitats. Este gráfico permite observar la concentración y dispersión de los datos en cada grupo.
+
+```{r grafico pH y habitat, echo=FALSE, fig.align='center'}
+datos_cortados |>
+  ggplot(aes(x = habitat, y = ph_of_water, color=habitat)) +
+  geom_violin(alpha = 0.7) +
+  geom_jitter(width = 0.1, alpha = 0.2) +
+  ggtitle("Distribución del pH según el hábitat") +
+  labs(x = "Hábitat", y = "pH del agua")
+```
+
+Al tener varios tipos de hábitat, empezamos utilizando Kruskal-Wallis, que permite comparar el pH entre varios grupos:
+
+```{r kruskalltest ph}
+kruskal.test(ph_of_water ~ habitat, data = datos_cortados)
+```
+
+Se obtuvo un valor de (chi^2 = 2,3104) y un valor p = 0,6789.
+
+Dado que el valor p es superior a 0,05, no se rechaza la hipótesis nula. Por tanto, no se encontraron diferencias estadísticamente significativas en los valores de pH entre los distintos hábitats.
+
+Como análisis complementario, también se realizó un ANOVA:
+
+```{r aovph}
+modelo2 <- aov(ph_of_water ~ habitat, data = datos_cortados)
+summary(modelo2)
+```
+
+
+```{r shapiro test modelo2}
+shapiro.test(residuals(modelo2))
+```
+
+```{r levene modelo2}
+leveneTest(ph_of_water ~ habitat, data = datos_cortados)
+```
+
+
+Muestra un resultado similar (F = 0,593; p = 0,668), reforzando la ausencia de diferencias estadísticamente significativas.
+
+
+
+## Relación pH con la esperanza de vida
+
+Se va a analizar si existe una relación estadísticamente significativa entre el pH del agua y la esperanza de vida de los peces Goldfish Cometa.
+
+
+### Hipótesis 
+
+H0 (hipótesis nula): No existe una correlación estadísticamente sigificativa entre el pH del agua y la esperanza de vida de los peces Goldfish cometa.
+
+H1 (hipótesis alternativa): Existe una correlación estadísticamente significativa entre el pH del agua y la esperanza de vida de los peces Goldfish cometa.
+
+### Metodología pH y vida
+
+En primer lugar, se realizó un análisis de correlación de Pearson para estudiar la dirección y la intensidad de la relación lineal entre el pH del agua y la esperanza de vida.
+
+```{r Correlación pH}
+datos_cortados |>
+  summarize(Total_casos = n(),
+            correlacion = cor(ph_of_water, life_span)) |>
+  pull(correlacion)
+```
+
+El análisis de correlación de Pearson obtuvo un coeficiente de r = −0,0379, lo que indica una asociación lineal negativa prácticamente nula entre el pH del agua y la esperanza de vida de los peces Goldfish Cometa. Por tanto, los resultados muestran que ambas variables presentan una relación lineal muy débil.
+
+Posteriormente, se elaboró un diagrama de dispersión para representar ambas variables, incorporando una recta de regresión lineal y su intervalo de confianza.
+
+```{r gráfico ph, echo=FALSE, fig.align='center'}
+datos_cortados |> 
+  ggplot(aes(x = ph_of_water, y = life_span)) +
+   geom_jitter(width = 0.03, height = 0.2,
+              alpha = 0.25, size = 1) +
+  ggtitle("Relación pH y esperanza de vida") +
+  labs(x = "pH", y = "Esperanza de vida") +
+  geom_smooth(method = "lm", se = TRUE, col = "red")
+```
+
+Finalmente, se ajustó un modelo de regresión lineal simple para estudiar la relación entre el pH y la esperanza de vida, obteniendo el coeficiente de determinación (R²) y la significación estadística de la pendiente.
+ 
+```{r Relación nivel pH y vida}
+modelo1 <- lm(life_span ~ ph_of_water , data = datos_cortados)
+summary(modelo1)
+```
+
+Se estableció un nivel de significación de 0,05. El análisis de correlación de Pearson obtuvo un coeficiente de r = −0,0379, indicando una correlación *negativa* prácticamente nula entre el pH del agua y la esperanza de vida.
+
+Por otro lado, el modelo de regresión lineal presentó una pendiente negativa de −0,5059, con un valor de significación de p = 0,0901. Al ser superior al nivel de significación establecido (α = 0,05), la relación no resultó estadísticamente significativa.
+
+Además, el coeficiente de determinación (R² = 0,001437) indica que el pH explica aproximadamente el 0,14 % de la variabilidad observada en la esperanza de vida.
+
+
+
 # Conclusión
 
 # Referencias bibliográficas
 Para elaborar este informe se ha utilizado el software R [@R-base] y los paquetes *dplyr* [@R-dplyr], *ggplot2* [@R-ggplot2] y *knitr* [@R-knitr].
-
-
 
 
 
