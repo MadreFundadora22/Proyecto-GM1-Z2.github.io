@@ -6,30 +6,36 @@ Torres Fernández
 
 # Introducción
 
-El Goldfish Cometa (***Carassius auratus***) es un pez de agua dulce con
-una amplia gama de coloraciones y con aleta de cola larga y única.
-Normalmente crece hasta una longitud de 10–12 pulgadas (25–30 cm) en
-cautiverio, aunque en estanques al aire libre con suficiente espacio,
-pueden alcanzar hasta 14 pulgadas (35 cm). Con el cuidado adecuado,
-pueden vivir de 10 a 15 años, y algunos ejemplares han sido conocidos
-por vivir incluso más, superando los 20 años en entornos bien
-mantenidos.
+El pez dorado cometa (***Carassius auratus***), también concocido como
+Goldfish Cometa, es un pez que se originó en Estados Unidos a partir del
+pez dorado común.
 
-Distinguir entre machos y hembras puede ser un desafío (Sirve para
-justificar variable que tiene valores perdidos).\
-Los Goldfish Cometa prefieren agua fresca y limpia y son más adecuados
-para estanques al aire libre o acuarios espaciosos. Su naturaleza
-robusta le permite adaptarse a varios entornos, aunque el espacio
-adecuado y el agua limpia son esenciales. Las condiciones óptimas
-incluyen
+Por una parte, se caracteriza por presentar una amplia gama de
+coloraciones y un cuerpo alargado con una de cola caudal larga y única.
+En cuanto a su tamaño, normalmente crece hasta una longitud de 30
+centímetros cuando se encuentra en condiciones óptimas.
 
-- Temperatura: 18–24°C
+Este pez se encuentra en una gran variedad de hábitats desde estanques
+hasta ríos lentos y lagos obteniendo su alimento normalmente en el fondo
+de estos.
+
+Por otra parte, la diferenciación entre machos y hembras puede abordarse
+mediante la observación de características físicas y reproductivas, así
+como de determinados comportamientos durante el apareamiento pero a
+pesar de esto distinguir entre machos y hembras puede ser un desafío.
+
+Además, con el cuidado adecuado y en condiciones óptimas, pueden vivir
+entre 10 y 15 años, y algunos incluso más, superando los 20 o 30 años.
+Las condiciones óptimas incluyen:
+
+- Temperatura: 18–22°C
 - pH: 6.5–8.0
-- Dureza: Moderada (5–19 dGH)
+- Volumen mínimo: 150 ml
 
-Una buena filtración es crucial, ya que los goldfish producen una
-cantidad considerable de desechos. Los cambios regulares de agua y un
-ciclo de nitrógeno estable son clave para mantener la salud.
+Debido a estas características, resulta muy interesante estudiar cómo
+determinados factores individuales pueden estar relacionados con la
+esperanza de vida de esta especie. Por ello, a continuación, se
+analizarán diferentes variables.
 
 ``` r
 datos <- read.csv("fish_data.csv")
@@ -66,135 +72,136 @@ A partir de aquí trabajamos con los datos y variables seleccionadas.
 
 # Materiales y métodos
 
+Para elaborar este informe se ha utilizado el software R ([R Core Team
+2026](#ref-R-base)) y los paquetes *dplyr* ([Wickham, François, et al.
+2026](#ref-R-dplyr)), *ggplot2* ([<span class="nocase">Wickham, Chang,
+et al.</span> 2026](#ref-R-ggplot2)), *knitr* ([Xie 2026](#ref-R-knitr))
+y *car* ([Fox et al. 2026](#ref-R-car)).
+
 # Resultados
 
-## Relación pH con hábitat
+## pH
+
+Antes de entrar en las comparaciones, conviene observar cómo se comporta
+el pH del agua `ph_of_water` en el conjunto de datos analizado
+`datos_cortados`.
+
+Presenta:
+
+- Un valor mínimo de 6.
+- Un valor máximo de 8.
+- Una media de 7.01.
+- Una mediana de 7 (con una desviación típica de 0.58).
+
+Esto nos da una referencia base de en qué rango de pH se mueven los
+registros antes de comprobar si guarda relación con la esperanza de vida
+o cambia según el hábitat.
+
+### Relación pH con hábitat
 
 Para analizar la relación entre el pH del agua y el hábitat tenemos en
 cuenta que son dos tipos de variables diferentes.
 
 - pH (ph_of_water): variable cuantitativa.
-- Hábitat (habitat): variable cualitativa
+- Hábitat (habitat): variable cualitativa.
 
 Por tanto, aquí no utilizariamos una correlación de Pearson ya que lo
 que queremos comprobar es si el pH del agua cambia dependiendo del tipo
 de hábitat.
 
-### Hipótesis
+**Hipótesis**
 
-H0 (hipótesis nula): No existen diferencias estadísticamente
-significativas en el pH del agua entre los distintos tipos de hábitat.
+- H0 (hipótesis nula): No existen diferencias estadísticamente
+  significativas en el pH del agua entre los distintos tipos de hábitat.
 
-H1 (hipótesis alternativa): Existen diferencias estadísticamente
-significativas en el pH del agua entre al menos dos tipos de hábitat.
+- H1 (hipótesis alternativa): Existen diferencias estadísticamente
+  significativas en el pH del agua entre al menos dos tipos de hábitat.
 
-### Metodología pH y habitat
+#### Metodología pH y habitat
 
 Se utiliza un gráfico de violín para comparar la distribución de los
 valores de pH en los diferentes hábitats. Este gráfico permite observar
-la concentración y dispersión de los datos en cada grupo.
+la concentración y dispersión de los datos en cada tipo de hábitat.
 
-<img src="index_files/figure-gfm/grafico pH y habitat-1.png" alt="" style="display: block; margin: auto;" />
+<div class="figure" style="text-align: center">
 
-Al tener varios tipos de hábitat, empezamos utilizando Kruskal-Wallis,
-que permite comparar el pH entre varios grupos:
+<img src="index_files/figure-gfm/grafico-pH-habitat-1.png" alt="Figura 1. Distribución del pH del agua según el tipo de hábitat." width="60%" />
+<p class="caption">
 
-``` r
-kruskal.test(ph_of_water ~ habitat, data = datos_cortados)
-```
+Figura 1. Distribución del pH del agua según el tipo de hábitat.
+</p>
 
-    ## 
-    ##  Kruskal-Wallis rank sum test
-    ## 
-    ## data:  ph_of_water by habitat
-    ## Kruskal-Wallis chi-squared = 2.3104, df = 4, p-value = 0.6789
+</div>
 
-Se obtuvo un valor de (chi^2 = 2,3104) y un valor p = 0,6789.
-
-Dado que el valor p es superior a 0,05, no se rechaza la hipótesis nula.
-Por tanto, no se encontraron diferencias estadísticamente significativas
-en los valores de pH entre los distintos hábitats.
-
-Como análisis complementario, también se realizó un ANOVA:
+Al contar con varios tipos de hábitat, se aplicó la prueba no
+paramétrica de **Kruskal-Wallis**, que permite comparar el pH entre
+varios grupos:
 
 ``` r
-modelo2 <- aov(ph_of_water ~ habitat, data = datos_cortados)
-summary(modelo2)
+testkruskal <- kruskal.test(ph_of_water ~ habitat, data = datos_cortados)
 ```
 
-    ##               Df Sum Sq Mean Sq F value Pr(>F)
-    ## habitat        4    0.8  0.1979   0.593  0.668
-    ## Residuals   1995  665.8  0.3337
+Se obtuvo un valor de chi^2 de 2.3104 y un valor p de 0.6789. Dado que
+el valor p es superior a 0,05, no se rechaza la hipótesis nula. Por
+tanto, no se encontraron diferencias estadísticamente significativas en
+los valores de pH entre los distintos hábitats.
 
-``` r
-shapiro.test(residuals(modelo2))
-```
+### Relación pH con la esperanza de vida
 
-    ## 
-    ##  Shapiro-Wilk normality test
-    ## 
-    ## data:  residuals(modelo2)
-    ## W = 0.95458, p-value < 2.2e-16
+Dado que tanto el pH del agua como la esperanza de vida son variables
+cuantitativas continuas, se empleó la correlación de Pearson y un modelo
+de regresión lineal simple para evaluar la dirección, intensidad y
+significación de una posible relación lineal entre ambas.
 
-``` r
-leveneTest(ph_of_water ~ habitat, data = datos_cortados)
-```
+**Hipótesis**
 
-    ## Levene's Test for Homogeneity of Variance (center = median)
-    ##         Df F value Pr(>F)
-    ## group    4  1.2331 0.2947
-    ##       1995
+- H0 (hipótesis nula): No existe una correlación estadísticamente
+  sigificativa entre el pH del agua y la esperanza de vida de los peces
+  Goldfish cometa.
 
-Muestra un resultado similar (F = 0,593; p = 0,668), reforzando la
-ausencia de diferencias estadísticamente significativas.
+- H1 (hipótesis alternativa): Existe una correlación estadísticamente
+  significativa entre el pH del agua y la esperanza de vida de los peces
+  Goldfish cometa.
 
-## Relación pH con la esperanza de vida
+#### Metodología pH y vida
 
-Se va a analizar si existe una relación estadísticamente significativa
-entre el pH del agua y la esperanza de vida de los peces Goldfish
-Cometa.
-
-### Hipótesis
-
-H0 (hipótesis nula): No existe una correlación estadísticamente
-sigificativa entre el pH del agua y la esperanza de vida de los peces
-Goldfish cometa.
-
-H1 (hipótesis alternativa): Existe una correlación estadísticamente
-significativa entre el pH del agua y la esperanza de vida de los peces
-Goldfish cometa.
-
-### Metodología pH y vida
-
-En primer lugar, se realizó un análisis de correlación de Pearson para
-estudiar la dirección y la intensidad de la relación lineal entre el pH
-del agua y la esperanza de vida.
+En primer lugar, se realizó un análisis de correlación de **Pearson**
+para estudiar la dirección y la intensidad de la relación lineal entre
+el pH del agua y la esperanza de vida.
 
 ``` r
 datos_cortados |>
   summarize(Total_casos = n(),
-            correlacion = cor(ph_of_water, life_span)) |>
-  pull(correlacion)
+            correlacion = cor(ph_of_water, life_span))
 ```
 
-    ## [1] -0.03791255
+    ##   Total_casos correlacion
+    ## 1        2000 -0.03791255
 
-El análisis de correlación de Pearson obtuvo un coeficiente de r =
-−0,0379, lo que indica una asociación lineal negativa prácticamente nula
-entre el pH del agua y la esperanza de vida de los peces Goldfish
-Cometa. Por tanto, los resultados muestran que ambas variables presentan
-una relación lineal muy débil.
+El análisis de correlación de Pearson obtuvo un coeficiente de -0.0379,
+lo que indica una asociación lineal negativa entre el pH del agua y la
+esperanza de vida de los peces Goldfish Cometa. Por tanto, los
+resultados muestran que ambas variables presentan una relación lineal
+muy débil.
 
 Posteriormente, se elaboró un diagrama de dispersión para representar
 ambas variables, incorporando una recta de regresión lineal y su
 intervalo de confianza.
 
-<img src="index_files/figure-gfm/gráfico ph-1.png" alt="" style="display: block; margin: auto;" />
+<div class="figure" style="text-align: center">
 
-Finalmente, se ajustó un modelo de regresión lineal simple para estudiar
-la relación entre el pH y la esperanza de vida, obteniendo el
-coeficiente de determinación (R²) y la significación estadística de la
-pendiente.
+<img src="index_files/figure-gfm/grafico-ph-vida-1.png" alt="Figura 2. Relación entre el pH del agua y la esperanza de vida del pez cometa." width="60%" />
+<p class="caption">
+
+Figura 2. Relación entre el pH del agua y la esperanza de vida del pez
+cometa.
+</p>
+
+</div>
+
+Finalmente, se ajustó un modelo de regresión lineal para estudiar la
+relación entre el pH y la esperanza de vida, obteniendo el coeficiente
+de determinación (R²) y la significación estadística de la pendiente.
 
 ``` r
 modelo1 <- lm(life_span ~ ph_of_water , data = datos_cortados)
@@ -220,24 +227,181 @@ summary(modelo1)
     ## Multiple R-squared:  0.001437,   Adjusted R-squared:  0.0009376 
     ## F-statistic: 2.876 on 1 and 1998 DF,  p-value: 0.09007
 
-Se estableció un nivel de significación de 0,05. El análisis de
-correlación de Pearson obtuvo un coeficiente de r = −0,0379, indicando
-una correlación *negativa* prácticamente nula entre el pH del agua y la
-esperanza de vida.
+El modelo de regresión lineal presentó una pendiente negativa de
+-0.5059, con un valor de significación de 0.0901. Al ser superior al
+nivel de significación establecido (α = 0,05), la relación no resultó
+estadísticamente significativa y por ello no se rechaza la hipótesis
+nula (H0).
 
-Por otro lado, el modelo de regresión lineal presentó una pendiente
-negativa de −0,5059, con un valor de significación de p = 0,0901. Al ser
-superior al nivel de significación establecido (α = 0,05), la relación
-no resultó estadísticamente significativa.
+Además, R² es 0.0014 lo que indica que el pH explica aproximadamente el
+0.14 % de la variabilidad observada en la esperanza de vida.
 
-Además, el coeficiente de determinación (R² = 0,001437) indica que el pH
-explica aproximadamente el 0,14 % de la variabilidad observada en la
-esperanza de vida.
+### Relación pH con la longitud
+
+Dado que tanto el pH del agua como la longitud son variables
+cuantitativas continuas, se volvió a emplear la correlación de Pearson y
+un modelo de regresión lineal simple.
+
+**Hipótesis**
+
+- H0 (hipótesis nula): No existe una correlación estadísticamente
+  sigificativa entre el pH del agua y la longitud de los peces Goldfish
+  cometa.
+
+- H1 (hipótesis alternativa): Existe una correlación estadísticamente
+  significativa entre el pH del agua y la longitud de los peces Goldfish
+  cometa.
+
+#### Metodología pH y logitud
+
+En primer lugar, se realizó un análisis de correlación de **Pearson**.
+
+``` r
+datos_cortados |>
+  summarize(Total_casos = n(),
+            correlacion = cor(ph_of_water, average_length.inches..))
+```
+
+    ##   Total_casos correlacion
+    ## 1        2000 -0.01824922
+
+El análisis de correlación de Pearson obtuvo un coeficiente de -0.0182,
+lo que indica una asociación lineal negativa entre el pH del agua y la
+esperanza de vida de los peces Goldfish Cometa. Por tanto, los
+resultados muestran que ambas variables presentan una relación lineal
+muy débil.
+
+Posteriormente, se elaboró un diagrama de dispersión para representar
+ambas variables, incorporando una recta de regresión lineal y su
+intervalo de confianza.
+
+<div class="figure" style="text-align: center">
+
+<img src="index_files/figure-gfm/grafico-ph-lg-1.png" alt="Figura 3. Relación entre el pH del agua y la longitud del pez cometa." width="60%" />
+<p class="caption">
+
+Figura 3. Relación entre el pH del agua y la longitud del pez cometa.
+</p>
+
+</div>
+
+Finalmente, se ajustó un modelo de regresión lineal para estudiar la
+relación entre el pH y la esperanza de vida, obteniendo el coeficiente
+de determinación (R²) y la significación estadística de la pendiente.
+
+``` r
+modelo2 <- lm(average_length.inches.. ~ ph_of_water , data = datos_cortados)
+summary(modelo2)
+```
+
+    ## 
+    ## Call:
+    ## lm(formula = average_length.inches.. ~ ph_of_water, data = datos_cortados)
+    ## 
+    ## Residuals:
+    ##     Min      1Q  Median      3Q     Max 
+    ## -9.6719 -4.6879  0.1716  4.5962  9.5299 
+    ## 
+    ## Coefficients:
+    ##             Estimate Std. Error t value Pr(>|t|)    
+    ## (Intercept)  11.7811     1.5053   7.826 8.09e-15 ***
+    ## ph_of_water  -0.1745     0.2139  -0.816    0.415    
+    ## ---
+    ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+    ## 
+    ## Residual standard error: 5.522 on 1998 degrees of freedom
+    ## Multiple R-squared:  0.000333,   Adjusted R-squared:  -0.0001673 
+    ## F-statistic: 0.6656 on 1 and 1998 DF,  p-value: 0.4147
+
+El modelo de regresión lineal presentó una pendiente negativa de
+-0.1745, con un valor de significación de 0.4147. Al ser superior al
+nivel de significación establecido (α = 0,05), la relación no resultó
+estadísticamente significativa y por ello no se rechaza la hipótesis
+nula (H0).
+
+Además, R² es 3^{-4} lo que indica que el pH explica aproximadamente el
+0.03 % de la variabilidad observada en la esperanza de vida.
 
 # Conclusión
 
 # Referencias bibliográficas
 
-Para elaborar este informe se ha utilizado el software R \[@R-base\] y
-los paquetes *dplyr* \[@R-dplyr\], *ggplot2* \[@R-ggplot2\] y *knitr*
-\[@R-knitr\].
+# Información de la sesión
+
+A continuación se muestra la información de la sesión de R utilizada
+para generar el documento.
+
+    ## R version 4.6.2 (2026-10-29 ucrt)
+    ## Platform: x86_64-w64-mingw32/x64
+    ## Running under: Windows 11 x64 (build 26300)
+    ## 
+    ## Matrix products: default
+    ##   LAPACK version 3.12.1
+    ## 
+    ## locale:
+    ## [1] LC_COLLATE=Spanish_Spain.utf8  LC_CTYPE=Spanish_Spain.utf8   
+    ## [3] LC_MONETARY=Spanish_Spain.utf8 LC_NUMERIC=C                  
+    ## [5] LC_TIME=Spanish_Spain.utf8    
+    ## 
+    ## time zone: Europe/Madrid
+    ## tzcode source: internal
+    ## 
+    ## attached base packages:
+    ## [1] stats     graphics  grDevices utils     datasets  methods   base     
+    ## 
+    ## other attached packages:
+    ## [1] car_3.1-5     carData_3.0-6 knitr_1.52    ggplot2_4.0.5 dplyr_1.2.1  
+    ## 
+    ## loaded via a namespace (and not attached):
+    ##  [1] Matrix_1.7-6       gtable_0.3.6       compiler_4.6.2     tidyselect_1.2.1  
+    ##  [5] splines_4.6.2      scales_1.4.0       yaml_2.3.12        fastmap_1.2.0     
+    ##  [9] lattice_0.23-1     R6_2.6.1           labeling_0.4.3     generics_0.1.4    
+    ## [13] Formula_1.2-6      tibble_3.3.1       pillar_1.11.1      RColorBrewer_1.1-3
+    ## [17] rlang_1.3.0        xfun_0.63          S7_1.0.1           cli_3.6.6         
+    ## [21] withr_3.0.3        magrittr_2.0.5     mgcv_1.9-4         digest_0.6.39     
+    ## [25] grid_4.6.2         rstudioapi_0.19.0  lifecycle_1.0.5    nlme_3.1-171      
+    ## [29] vctrs_0.7.3        evaluate_1.0.5     glue_1.8.1         farver_2.1.2      
+    ## [33] abind_1.4-8        rmarkdown_2.32     tools_4.6.2        pkgconfig_2.0.3   
+    ## [37] htmltools_0.5.9
+
+<div id="refs" class="references csl-bib-body hanging-indent">
+
+<div id="ref-R-car" class="csl-entry">
+
+Fox, John, Sanford Weisberg, and Brad Price. 2026. *Car: Companion to
+Applied Regression*. <https://github.com/bprice2652/car_repo>.
+
+</div>
+
+<div id="ref-R-base" class="csl-entry">
+
+R Core Team. 2026. *R: A Language and Environment for Statistical
+Computing*. R Foundation for Statistical Computing.
+<https://doi.org/10.32614/R.manuals>.
+
+</div>
+
+<div id="ref-R-ggplot2" class="csl-entry">
+
+<span class="nocase">Wickham, Hadley, Winston Chang, Lionel Henry, et
+al.</span> 2026. *Ggplot2: Create Elegant Data Visualisations Using the
+Grammar of Graphics*. <https://ggplot2.tidyverse.org>.
+
+</div>
+
+<div id="ref-R-dplyr" class="csl-entry">
+
+Wickham, Hadley, Romain François, Lionel Henry, Kirill Müller, and Davis
+Vaughan. 2026. *Dplyr: A Grammar of Data Manipulation*.
+<https://dplyr.tidyverse.org>.
+
+</div>
+
+<div id="ref-R-knitr" class="csl-entry">
+
+Xie, Yihui. 2026. *Knitr: A General-Purpose Package for Dynamic Report
+Generation in r*. <https://yihui.org/knitr/>.
+
+</div>
+
+</div>
