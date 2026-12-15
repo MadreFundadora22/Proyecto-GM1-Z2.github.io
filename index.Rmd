@@ -1,6 +1,6 @@
 ---
 title: "PREDICCIÓN DE LA ESPERANZA DE VIDA DEL PEZ COMETA DORADO"
-author: "Lucía Bolivar Pérez | María González Martín | Sofía Ibarra Andreu | María Torres Fernández"
+author: "Lucía Bolivar Pérez\ María González Martín\ Sofía Ibarra Andreu\ María Torres Fernández"
 date: "2026-12-16"
 output: 
   html_document:
