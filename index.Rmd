@@ -251,6 +251,104 @@ El modelo de regresión lineal presentó una pendiente negativa de `r round(coef
 Además, R² es `r round(summary(modelo2)$r.squared, 4)` lo que indica que el pH explica aproximadamente el `r round(summary(modelo2)$r.squared * 100, 2)` % de la variabilidad observada en la esperanza de vida.
 
 
+## Hábitat
+### Relación de hábitat con la esperanza de vida.
+Antes de realizar cualquier comparación, se debe tener en cuenta qué tipo de variables son. 
+
+- Hábitat (`habitat`) : variable categórica.
+- Esperanza de vida (`life_span`) : variable cuantitativa continua.
+
+**Hipótesis**
+
+**- H0 (hipótesis nula):** No existen diferencias estadísticamente significativas en la esperanza de vida entre los distintos hábitats.
+
+**- H1 (hipótesis alternativa):** Existen diferencias estadísticamente significativas en la esperanza de vida entre los distintos hábitats.
+
+
+**Metodología life_span y habitat**\
+Se utiliza el **boxplot** como una forma visual y resumen para iniciar con el análisis estadístico. 
+
+<!-- En estas se pueden ver el tamaño de muestra, las medianas, la dispersión en los rangos intercuartílicos y los valores atípicos de la esperanza de vida en cada uno de los distintos hábitats.  -->
+
+```{r porcentaje y N en cada habitat, echo=FALSE}
+datos_cortados |> 
+  group_by(habitat) |> 
+  summarise(N = n()) |> 
+  mutate(percent = scales::percent(N / sum(N)))
+```
+
+```{r Boxplot habitat-life_span, echo=FALSE, out.width="60%", fig.align='center', fig.cap= "Figura 4. Relación entre hábitat y esperanza de vida del pez cometa."}
+datos_cortados |> 
+  ggplot(aes(x = habitat, y = life_span, color = habitat)) +
+  geom_boxplot(show.legend = TRUE, outliers = TRUE) +
+  labs(title = "Life span distribution", x = "", y = "life_span")
+```
+
+```{r, include=FALSE}
+datos_cortados |> 
+  select(habitat, life_span) |>
+  summary()
+```
+
+```{r, echo=FALSE}
+datos_cortados |> 
+  group_by(habitat) |> 
+  summarise(
+    n = n(),
+    media = mean(life_span, na.rm = TRUE),
+    sd = sd(life_span, na.rm = TRUE),
+    mediana = median(life_span, na.rm = TRUE),
+    iqr = IQR(life_span, na.rm = TRUE),
+    min = min(life_span, na.rm = TRUE),
+    max = max(life_span, na.rm = TRUE))
+```
+
+
+Hecho este primer análisis, se tendría que elegir entre una prueba paramétrica o no paramétrica. Para esto, necesitamos primero hacer una prueba como Shapiro-Wilk, el cual con muestras grandes, incluso pequeñas desviaciones pueden dar un p valor < 0,05. 
+
+**-Hipótesis nula(H0).** Los datos de esperanza dentro del hábitat siguen una distribución normal.\
+**-Hipótesis alternativa (H1).** Los datos de esperanza de vida dentro del hábitat no siguen una distribución normal
+
+```{r Shapiro Test, echo=FALSE}
+by(datos_cortados$life_span, datos_cortados$habitat, shapiro.test)
+```
+
+Esta prueba se aplicó en cada categoría de hábitat para comprobar si los datos seguían una distribución normal.
+
+Los p-valores han resultado inferiores a 0,05 debido a la alta sensibilidad de la prueba a muestras de gran tamaño, pero los estadísticos W cercanos a 1 nos indican que hay una distribución simétrica. De forma visual, se puede ver en la simetría del boxplot.\
+
+<!-- Para ver si los datos tienen un ajuste normal alto, se mira W, la cual si es cercana a uno se dice que la forma general se parece a una distribución normal.  -->
+
+<!-- Los valores de p podrían ser tan bajos debido al tamaño de muestra de cada uno de los hábitats (entre 385 y 418) -->
+
+
+Antes de realizar el ANOVA, se tiene que hacer otra prueba que para ver si las varianzas son homogéneas, por lo que se hace la prueba de homocedasticidad de Levene.
+
+H0. Las varianzas de la esperanza de vida son iguales en los distintos hábitats 
+H1. La varianza es distinta en al menos un hábitat respecto al resto.
+
+Acto seguido, se realizó la prueba de homogeneidad de varianzas de Levene para verificar que la varianza de la esperanza de vida sea similar en todos los hábitats.
+
+```{r Levene Test, warning=FALSE, echo=FALSE}
+lev <- leveneTest(life_span ~ habitat, data = datos_cortados)
+summary(lev)
+p_lev  <- lev$`Pr(>F)`[1]
+```
+
+El resultado muestra que no existen diferencias significativas entre las varianzas de los grupos ya que el p-valor es `r round(p_lev, 3)`.
+
+Después, tras comprobar la homogeneidad de varianzas y contar con un tamaño de muestra elevado, se utiliza un modelo ANOVA para contrastar la hipótesis nula frente a la alternativa.
+
+```{r modelo ANOVA, echo=FALSE}
+modelo_anova <- aov(life_span ~ habitat, data = datos_cortados)
+summary(modelo_anova)
+p_anova <- summary(modelo_anova)[[1]][["Pr(>F)"]][1]
+```
+
+El modelo indicó que la variabilidad entre hábitats es **atribuible al azar**, no a un efecto real del entorno, el cual está explicado por el valor *p = `r round(summary(modelo_anova)[[1]][["Pr(>F)"]][1], 3)`.*\
+
+**Por lo tanto, no hay diferencias estadísticamente significativas en la esperanza de vida entre los cinco hábitats evaluados.**
+
 ## Peso
 
 ```{r estaditicos-peso, include=FALSE}
