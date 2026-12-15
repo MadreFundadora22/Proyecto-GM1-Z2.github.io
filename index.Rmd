@@ -1,7 +1,7 @@
 ---
 title: "PREDICCIÓN DE LA ESPERANZA DE VIDA DEL PEZ COMETA DORADO"
-author: "Lucía Bolivar Pérez\ María González Martín\ Sofía Ibarra Andreu\ María Torres Fernández"
-date: "2026-12-16"
+author: "Lucía Bolivar Pérez| María González Martín| Sofía Ibarra Andreu| María Torres Fernández"
+date: "`r Sys.Date()`"
 output: 
   html_document:
     toc: true
@@ -11,6 +11,14 @@ output:
 bibliography: libraries.bib
 link-citations: true
 ---
+
+<style>
+  body {
+    background-color: #f2efe9
+  }
+</style>
+
+<!-- Aquí hemos usado la IA para aprender a cambiar el color de fondo de la página. Nos ha ayudado y enseñado a usar un bloque <style> con CSS que actúa sobre body (el cuerpo de la página)y usando background-color con un tono claro y suave (#f2efe9). -->
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
@@ -29,6 +37,8 @@ knitr::write_bib(c(.packages(), 'knitr','ggplot2','dplyr','car'), 'libraries.bib
 El pez dorado cometa (***Carassius auratus***), también concocido como Goldfish Cometa, es un pez que se originó en Estados Unidos a partir del pez dorado común. 
 
 Por una parte, se caracteriza por presentar una amplia gama de coloraciones y un cuerpo alargado con una de cola caudal larga y única. En cuanto a su tamaño, normalmente crece hasta una longitud de 30 centímetros cuando se encuentra en condiciones óptimas.
+
+<!-- Aquí hemos usado la IA para aprender a como centrar una imagen. Nos ha ayudado y enseñado la etiqueta div que funciona como una caja invisible para agrupar elementos y darles formato, aquí la usamos con align="center" para centrar el logo -->
 
 <div align="center">
 ![](pez_cometa.webp){width="30%"}
@@ -60,9 +70,9 @@ knitr::kable(head(datos, 10),
 # Materiales y  métodos
 Para elaborar este informe se ha utilizado el software R [@R-base] y los paquetes *dplyr* [@R-dplyr], *ggplot2* [@R-ggplot2], *knitr* [@R-knitr] y *car* [@R-car].
 
-Además, se ha utilizado el dataset obtenido a partir de la página web [Predict lifespan of a comet goldfish](https://www.kaggle.com/datasets/stealthtechnologies/predict-lifespan-of-a-comet-goldfish/data).
+Además, se ha utilizado el dataset obtenido a partir de la página web [Kaggle](https://www.kaggle.com/datasets/stealthtechnologies/predict-lifespan-of-a-comet-goldfish/data).
 
-Posteriormente, mediante el siguiente código se van a seleccionar las variables a tener en cuenta.
+Posteriormente, descartamos género `Gender` y el color `color`. El género se descarta por presentar valores perdidos y el color por tratarse de un rasgo fenotípico con numerosas categorías que no guarda una relación fisiológica directa con la esperanza de vida. Tras esto mediante el siguiente código se van a seleccionar las variables a tener en cuenta.
 
 ```{r datoscortados, include=TRUE}
 datos_cortados <- datos |> 
@@ -79,6 +89,9 @@ Los analisis realizados incluyen:
 - Correlación de Pearson.
 - Regresión lineal simple.
 - Prueba de Kruskal-Wallis.
+- Prueba de Shapiro.
+- Prueba de Leneve.
+- ANOVA.
 
 # Análisis y resultados
 
@@ -91,7 +104,6 @@ summary_ph <- datos_cortados |>
             ph_max = max(ph_of_water),
             ph_min = min(ph_of_water))
 
-summary_ph
 ```
 
 Antes de entrar en las comparaciones, conviene observar cómo se comporta el pH del agua `ph_of_water` en el conjunto de datos analizado `datos_cortados`. 
@@ -115,13 +127,15 @@ Por tanto, aquí no utilizariamos una correlación de Pearson ya que lo que quer
 
 **Hipótesis**
 
-- H0 (hipótesis nula): No existen diferencias estadísticamente significativas en el pH del agua entre los distintos tipos de hábitat.
+- Hipótesis nula (H0)): No existen diferencias estadísticamente significativas en el pH del agua entre los distintos tipos de hábitat.
 
-- H1 (hipótesis alternativa): Existen diferencias estadísticamente significativas en el pH del agua entre al menos dos tipos de hábitat.
+- Hipótesis alternativa (H1)): Existen diferencias estadísticamente significativas en el pH del agua entre al menos dos tipos de hábitat.
 
 **Metodología pH y habitat**
 
 Se utiliza un gráfico de violín para comparar la distribución de los valores de pH en los diferentes hábitats. Este gráfico permite observar la concentración y dispersión de los datos en cada tipo de hábitat.
+
+<!-- Aquí elegimos un gráfico de violín porque es el más indicado ya que nos permite comparar de forma visual la distribución del pH en los cinco hábitats a la vez, viendo no solo dónde se concentran y dispersan los datos en cada grupo, sino también si existen diferencias marcadas en la forma de esa distribución entre unos hábitats y otros -->
 
 ```{r grafico-pH-habitat, echo=FALSE, out.width="60%", fig.align='center', fig.cap="Figura 1. Distribución del pH del agua según el tipo de hábitat."}
 datos_cortados |>
@@ -132,14 +146,17 @@ datos_cortados |>
   labs(x = "Hábitat", y = "pH del agua")
 ```
 
+<!-- Explicación código: En este código partimos de datos_cortados y construimos el gráfico con ggplot2 situando el hábitat en el eje x y el pH en el eje y, diferenciando cada grupo con un color. Sobre esa base añadimos geom_violin() con algo de transparencia (alpha) para ver la forma de la distribución, sumamos geom_jitter() con un ligero desplazamiento y transparencia para mostrar los datos dispersos sin que se sobrepongan del todo, y finalmente ajustamos el título y las etiquetas de los ejes. -->
+
 Al contar con varios tipos de hábitat, se aplicó la prueba no paramétrica de **Kruskal-Wallis**, que permite comparar el pH entre varios grupos:
 
 ```{r kruskalltest-ph}
 testkruskal <- kruskal.test(ph_of_water ~ habitat, data = datos_cortados)
 ```
 
-Se obtuvo un valor de chi^2 de `r round(testkruskal$statistic, 4)` y un valor p de `r round(testkruskal$p.value, 4)`. Dado que el valor p es superior a 0,05, no se rechaza la hipótesis nula. Por tanto, no se encontraron diferencias estadísticamente significativas en los valores de pH entre los distintos hábitats.
+<!-- Explicación código:Con la función kruskal.test() aplicamos el Kruskal-Wallis indicando mediante la fórmula ph_of_water ~ habitat que queremos evaluar si el pH del agua varía en función del tipo de hábitat dentro de datos_cortados, y guardamos el resultado en el objeto testkruskal para extraer el estadístico chi-cuadrado y el valor p.-->
 
+Se obtuvo un valor de chi^2 de `r round(testkruskal$statistic, 4)` y un valor p de `r round(testkruskal$p.value, 4)`. Dado que el valor p es superior a 0,05, no se rechaza la hipótesis nula. Por tanto, no se encontraron diferencias estadísticamente significativas en los valores de pH entre los distintos hábitats.
 
 ### Relación pH con la esperanza de vida
 
@@ -147,9 +164,9 @@ Dado que tanto el pH del agua como la esperanza de vida son variables cuantitati
 
 **Hipótesis** 
 
-- H0 (hipótesis nula): No existe una correlación estadísticamente sigificativa entre el pH del agua y la esperanza de vida de los peces Goldfish cometa.
+- Hipótesis nula (H0)): No existe una correlación estadísticamente sigificativa entre el pH del agua y la esperanza de vida de los peces Goldfish cometa.
 
-- H1 (hipótesis alternativa): Existe una correlación estadísticamente significativa entre el pH del agua y la esperanza de vida de los peces Goldfish cometa.
+- Hipótesis alternativa (H1): Existe una correlación estadísticamente significativa entre el pH del agua y la esperanza de vida de los peces Goldfish cometa.
 
 **Metodología pH y vida**
 
@@ -166,18 +183,25 @@ cor_ph <- datos_cortados |>
   summarize(correlacion = cor(ph_of_water, life_span))
 ```
 
+<!-- Explicación de código: Con summarize() resumimos datos_cortados para comprobar el total de casos analizados mediante n() y calcular con cor() la correlación de Pearson entre el pH del agua y la esperanza de vida. Además, guardamos ese cálculo en el objeto cor_ph para utilizarlo posteriormente. -->
+
 El análisis de correlación de Pearson obtuvo un coeficiente de `r round(cor_ph, 4)`, lo que indica una asociación lineal negativa entre el pH del agua y la esperanza de vida de los peces Goldfish Cometa. Por tanto, los resultados muestran que ambas variables presentan una relación lineal muy débil.
 
-Posteriormente, se elaboró un diagrama de dispersión para representar ambas variables, incorporando una recta de regresión lineal y su intervalo de confianza.
+<!-- Aquí he realizado uso de la IA ya que habiamos realizado una regresión pero al presentar un total de 2000 individuos, se veía como una nube de puntos difusa. De forma que para ver otro tipo de gráficos que pudieran representar estó de forma visual y entendible me ha recomendado el mapa de densidad. Posteriormente será usado en más análisis -->
 
-```{r grafico-ph-vida, echo=FALSE, out.width="60%", fig.align='center', fig.cap="Figura 2. Relación entre el pH del agua y la esperanza de vida del pez cometa."}
-datos_cortados |> 
-  ggplot(aes(x = ph_of_water, y = life_span)) +
-   geom_jitter(width = 0.03, height = 0.2,
-              alpha = 0.25, size = 1) +
-  ggtitle("Relación pH y esperanza de vida") +
-  labs(x = "pH", y = "Esperanza de vida") +
-  geom_smooth(method = "lm", se = TRUE, col = "red")
+Posteriormente, se elaboró un mapa de densidad que permite observar cómo se concentran los registros mediante celdas coloreadas según el número de casos, mientras que la línea blanca de tendencia superpuesta facilita comprobar visualmente la ausencia de una pendiente marcada entre ambas variables.
+
+```{r grafico-ph-vida-md, echo=FALSE, out.width="60%", fig.align='center', fig.cap="Figura 2. Relación entre el pH del agua y la esperanza de vida del pez cometa."}
+ggplot(datos_cortados, aes(x = ph_of_water, y = life_span)) +
+  geom_bin2d(bins = 25) +
+  scale_fill_viridis_c(name = "Nº de casos") +
+  geom_smooth(method = "lm", se = TRUE, color = "white", linewidth = 1.2) +
+  labs(
+    title = "Densidad conjunta de pH y esperanza de vida",
+    x = "pH del agua",
+    y = "Esperanza de vida"
+  ) +
+  theme_minimal(base_size = 12)
 ```
 
 Finalmente, se ajustó un modelo de regresión lineal para estudiar la relación entre el pH y la esperanza de vida, obteniendo el coeficiente de determinación (R²) y la significación estadística de la pendiente.
@@ -191,6 +215,8 @@ summary(modelo1)
 test_cor_ph <- cor.test(datos_cortados$ph_of_water, datos_cortados$life_span)
 ```
 
+<!-- Explicación de código: Con la función lm() ajustamos un modelo lineal simple de la esperanza de vida en función del pH del agua sobre datos_cortados y con summary() obtenemos el detalle de la pendiente, su significación y el R^2. Además, ejecutamos cor.test() para contrastar el coeficiente de correlación lineal y guardar sus resultados.-->
+
 El modelo de regresión lineal presentó una pendiente negativa de `r round(coef(modelo1)[2], 4)`, con un valor de significación de `r round(test_cor_ph$p.value, 4)`. Al ser superior al nivel de significación establecido (α = 0,05), la relación no resultó estadísticamente significativa y por ello no se rechaza la hipótesis nula (H0).
 
 Además, R² es `r round(summary(modelo1)$r.squared, 4)` lo que indica que el pH explica aproximadamente el `r round(summary(modelo1)$r.squared * 100, 2)` % de la variabilidad observada en la esperanza de vida.
@@ -202,11 +228,11 @@ Dado que tanto el pH del agua como la longitud son variables cuantitativas conti
 
 **Hipótesis** 
 
-- H0 (hipótesis nula): No existe una correlación estadísticamente sigificativa entre el pH del agua y la longitud de los peces Goldfish cometa.
+- Hipótesis nula (H0): No existe una correlación estadísticamente sigificativa entre el pH del agua y la longitud de los peces Goldfish cometa.
 
-- H1 (hipótesis alternativa): Existe una correlación estadísticamente significativa entre el pH del agua y la longitud de los peces Goldfish cometa.
+- Hipótesis alternativa (H1): Existe una correlación estadísticamente significativa entre el pH del agua y la longitud de los peces Goldfish cometa.
 
-**Metodología pH y logitud**
+**Metodología pH y longitud**
 
 En primer lugar, se realizó un análisis de correlación de **Pearson**.
 
@@ -221,21 +247,24 @@ cor_ph_lg <- datos_cortados |>
   summarize(correlacion = cor(ph_of_water, average_length.inches..))
 ```
 
-El análisis de correlación de Pearson obtuvo un coeficiente de `r round(cor_ph_lg, 4)`, lo que indica una asociación lineal negativa entre el pH del agua y la esperanza de vida de los peces Goldfish Cometa. Por tanto, los resultados muestran que ambas variables presentan una relación lineal muy débil.
+El análisis de correlación de Pearson obtuvo un coeficiente de `r round(cor_ph_lg, 4)`, lo que indica una asociación lineal negativa entre el pH del agua y la longitud. Por tanto, los resultados muestran que ambas variables presentan una relación lineal muy débil.
 
-Posteriormente, se elaboró un diagrama de dispersión para representar ambas variables, incorporando una recta de regresión lineal y su intervalo de confianza.
+Posteriormente, se elaboró un mapa de densidad para representar ambas variables, incorporando una recta de regresión lineal.
 
-```{r grafico-ph-lg, echo=FALSE, out.width="60%", fig.align='center', fig.cap="Figura 3. Relación entre el pH del agua y la longitud del pez cometa."}
-datos_cortados |> 
-  ggplot(aes(x = ph_of_water, y = average_length.inches..)) +
-   geom_jitter(width = 0.03, height = 0.2,
-              alpha = 0.25, size = 1) +
-  ggtitle("Relación pH y longitud") +
-  labs(x = "pH", y = "longitud") +
-  geom_smooth(method = "lm", se = TRUE, col = "salmon")
+```{r grafico-ph-lg-md, echo=FALSE, out.width="60%", fig.align='center', fig.cap="Figura 3. Relación entre el pH del agua y la longitud del pez cometa."}
+ggplot(datos_cortados, aes(x = ph_of_water, y = average_length.inches..)) +
+  geom_bin2d(bins = 25) +
+  scale_fill_viridis_c(name = "Nº de casos") +
+  geom_smooth(method = "lm", se = TRUE, color = "white", linewidth = 1.2) +
+  labs(
+    title = "Densidad conjunta de pH y longitud",
+    x = "pH del agua",
+    y = "Longitud"
+  ) +
+  theme_minimal(base_size = 12)
 ```
 
-Finalmente, se ajustó un modelo de regresión lineal para estudiar la relación entre el pH y la esperanza de vida, obteniendo el coeficiente de determinación (R²) y la significación estadística de la pendiente.
+Finalmente, se ajustó un modelo de regresión lineal para estudiar la relación entre el pH y la longitud.
  
 ```{r Relación-nivel-pH-lg}
 modelo2 <- lm(average_length.inches.. ~ ph_of_water , data = datos_cortados)
@@ -250,6 +279,88 @@ El modelo de regresión lineal presentó una pendiente negativa de `r round(coef
 
 Además, R² es `r round(summary(modelo2)$r.squared, 4)` lo que indica que el pH explica aproximadamente el `r round(summary(modelo2)$r.squared * 100, 2)` % de la variabilidad observada en la esperanza de vida.
 
+## Longitud
+
+### Relación longitud con la esperanza de vida
+
+```{r preparacion-longitud-vida, include=FALSE}
+longitud <- datos_cortados$average_length.inches..
+vida <- datos_cortados$life_span
+```
+
+Dado que tanto la longitud como la esperanza de vida son variables cuantitativas continuas, se volvió a emplear la correlación de Pearson y un modelo de regresión lineal simple.
+
+Antes de proceder con el análisis, comprobamos si tenemos o no valores atípicos o ***outliers*** para decidir si trabajar o no con los mismos. Para ello hacemos primero un boxplot. 
+
+```{r echo=FALSE}
+variables <- read.csv("datos_cortados.csv")
+
+longitud_y_esperanza <- variables |>
+  dplyr::select(average_length.inches.., life_span)
+
+boxplot(longitud_y_esperanza$average_length.inches..,
+        main = "Outliers en longitud")
+
+boxplot(longitud_y_esperanza$life_span,
+        main = "Outliers en esperanza de vida")
+```
+
+Una vez comprobado que no tenemos ningún valor atípico, continuamos con el análisis.  
+
+
+**Hipótesis**
+
+- Hipótesis nula (H0): No existe una correlación estadísticamente significativa entre la longitud y la esperanza de vida de los peces Goldfish cometa.
+
+- Hipótesis alternativa (H1): Existe una correlación estadísticamente significativa entre la longitud y la esperanza de vida de los peces Goldfish cometa.
+
+**Metodología longitud y esperanza de vida**
+
+En primer lugar, se realizó un análisis de correlación de **Pearson**.
+
+```{r Correlacion-longitud-vida}
+datos_cortados |>
+  summarize(Total_casos = n(),
+            correlacion = cor(longitud, vida))
+```
+
+```{r Corlv, include=FALSE}
+cor_lv <- datos_cortados |>
+  summarize(correlacion = cor(longitud, vida))
+```
+
+El análisis de correlación de Pearson obtuvo un coeficiente de `r round(cor_lv$correlacion, 4)`, lo que indica una asociación lineal `r ifelse(cor_lv$correlacion > 0, "positiva", "negativa")` entre la longitud y la esperanza de vida de los peces Goldfish Cometa.
+
+Posteriormente, se elaboró un diagrama de dispersión para representar ambas variables, incorporando una recta de regresión lineal y su intervalo de confianza.
+
+```{r grafico-lv-md, echo=FALSE, out.width="60%", fig.align='center', fig.cap="Figura 4. Relación entre la longitud y la esperanza de vida del pez cometa."}
+datos_cortados |>
+ggplot(aes(x = longitud, y = vida)) +
+  geom_bin2d(bins = 25) +
+  scale_fill_viridis_c(name = "Nº de casos") +
+  geom_smooth(method = "lm", se = TRUE, color = "white", linewidth = 1.2) +
+  labs(
+    title = "Densidad conjunta de longitud y esperanza de vida",
+    x = "Longitud",
+    y = "Esperanza de vida"
+  ) +
+  theme_minimal(base_size = 12)
+```
+
+Finalmente, se ajustó un modelo de regresión lineal para estudiar la relación entre la longitud y la esperanza de vida, obteniendo el coeficiente de determinación (R²) y la significación estadística de la pendiente.
+
+```{r Relacion-nivel-lv}
+modelo_lv <- lm(vida ~ longitud, data = datos_cortados)
+summary(modelo_lv)
+```
+
+```{r testcorlv, include=FALSE}
+test_cor_lv <- cor.test(datos_cortados$average_length.inches.., datos_cortados$life_span)
+```
+
+El modelo de regresión lineal presentó una pendiente de `r round(coef(modelo_lv)[2], 4)`, con un valor de significación de `r round(test_cor_lv$p.value, 4)`. Al ser `r ifelse(test_cor_lv$p.value < 0.05, "inferior al nivel de significación establecido (α = 0.05), la relación resultó estadísticamente significativa y por ello se rechaza la hipótesis nula (H0)", "superior al nivel de significación establecido (α = 0.05), la relación no resultó estadísticamente significativa y por ello no se rechaza la hipótesis nula (H0)")`.
+
+Además, R² es `r round(summary(modelo_lv)$r.squared, 4)` lo que indica que la longitud explica aproximadamente el `r round(summary(modelo_lv)$r.squared * 100, 2)` % de la variabilidad observada en la esperanza de vida.
 
 ## Hábitat
 ### Relación de hábitat con la esperanza de vida.
@@ -260,9 +371,9 @@ Antes de realizar cualquier comparación, se debe tener en cuenta qué tipo de v
 
 **Hipótesis**
 
-**- H0 (hipótesis nula):** No existen diferencias estadísticamente significativas en la esperanza de vida entre los distintos hábitats.
+- Hipótesis nula (H0): No existen diferencias estadísticamente significativas en la esperanza de vida entre los distintos hábitats.
 
-**- H1 (hipótesis alternativa):** Existen diferencias estadísticamente significativas en la esperanza de vida entre los distintos hábitats.
+- Hipótesis alternativa (H1): Existen diferencias estadísticamente significativas en la esperanza de vida entre los distintos hábitats.
 
 
 **Metodología life_span y habitat**\
@@ -303,11 +414,12 @@ datos_cortados |>
     max = max(life_span, na.rm = TRUE))
 ```
 
+<!-- Aquí he realizado uso de la IA para ayudarme a ver que análisis serían los mejores para realizar en este caso. Además, he seguido utilizandola a la hora de escribir el código de cada prueba. -->
 
 Hecho este primer análisis, se tendría que elegir entre una prueba paramétrica o no paramétrica. Para esto, necesitamos primero hacer una prueba como Shapiro-Wilk, el cual con muestras grandes, incluso pequeñas desviaciones pueden dar un p valor < 0,05. 
 
-**-Hipótesis nula(H0).** Los datos de esperanza dentro del hábitat siguen una distribución normal.\
-**-Hipótesis alternativa (H1).** Los datos de esperanza de vida dentro del hábitat no siguen una distribución normal
+Hipótesis nula (H0). Los datos de esperanza dentro del hábitat siguen una distribución normal.\
+Hipótesis alternativa (H1). Los datos de esperanza de vida dentro del hábitat no siguen una distribución normal
 
 ```{r Shapiro Test, echo=FALSE}
 by(datos_cortados$life_span, datos_cortados$habitat, shapiro.test)
@@ -390,9 +502,9 @@ Una vez comprobado que no tenemos ningún valor atípico, continuamos con el an�
 
 Para ello se desarrollarán dos hipótesis: 
 
-**Hipótesis nula (H0):** El peso no guarda una relación estadísticamente significativa con la esperanza de vida
+- Hipótesis nula (H0): El peso no guarda una relación estadísticamente significativa con la esperanza de vida
     
-**Hipótesis alternativa (H1):** El peso influye significativamente en la esperanza de vida
+- Hipótesis alternativa (H1): El peso influye significativamente en la esperanza de vida
 
 Se utiliza un gráfico de dispersión para comprobar la correlación existente entre el peso de los peces y la esperanza de vida. 
 
@@ -423,9 +535,9 @@ Aunque el objetivo principal de nuestro trabajo es evaluar como afectan las dist
 
 Para ello planteamos dos hipótesis:
 
-**Hipótesis nula (H0):** El peso no guarda una relación estadísticamente significativa con la longitud
+- Hipótesis nula (H0): El peso no guarda una relación estadísticamente significativa con la longitud
     
-**Hipótesis alternativa (H1):** El peso guarda una correlación positiva directa con la longitud
+- Hipótesis alternativa (H1): El peso guarda una correlación positiva directa con la longitud
 
 ```{r peso_y_altura, include=FALSE}
 peso_y_altura <- variables |> dplyr::select(average_weight.inches.., average_length.inches..)
@@ -476,6 +588,10 @@ Los modelos y pruebas evaluados muestran relaciones débiles o estadísticamente
 
 [AcuarioTest. (2026, 16 julio). Guía de cuidados de Pez dorado cometa. AcuarioTest.](https://acuario-test.com/especies/pez-dorado-cometa/)
 
+<div align="center">
+![](Logo_UCO.png){width="20%"}
+</div>
+
 # Información de la sesión
 
 A continuación se muestra la información de la sesión de R utilizada para generar el documento.
@@ -485,115 +601,4 @@ session <- sessionInfo()
 print(session)
 ```
 
-<div align="center">
-![](Logo_UCO.png){width="20%"}
-</div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-```{r preparacion-longitud-vida, include=FALSE}
-library(dplyr)
-library(ggplot2)
-
-datos_cortados <- read.csv("datos_cortados.csv")
-longitud <- datos_cortados$average_length.inches..
-vida <- datos_cortados$life_span
-```
-
-### Relación longitud con la esperanza de vida
-
-Dado que tanto la longitud como la esperanza de vida son variables cuantitativas continuas, se volvió a emplear la correlación de Pearson y un modelo de regresión lineal simple.
-
-Antes de proceder con el análisis, comprobamos si tenemos o no valores atípicos o ***outliers*** para decidir si trabajar o no con los mismos. Para ello hacemos primero un boxplot. 
-
-```{r echo=FALSE}
-variables <- read.csv("datos_cortados.csv")
-
-longitud_y_esperanza <- variables |>
-  dplyr::select(average_length.inches.., life_span)
-
-boxplot(longitud_y_esperanza$average_length.inches..,
-        main = "Outliers en longitud")
-
-boxplot(longitud_y_esperanza$life_span,
-        main = "Outliers en esperanza de vida")
-```
-
-
-Una vez comprobado que no tenemos ningún valor atípico, continuamos con el análisis.  
-
-
-**Hipótesis**
-
-- H0 (hipótesis nula): No existe una correlación estadísticamente significativa entre la longitud y la esperanza de vida de los peces Goldfish cometa.
-
-- H1 (hipótesis alternativa): Existe una correlación estadísticamente significativa entre la longitud y la esperanza de vida de los peces Goldfish cometa.
-
-**Metodología longitud y esperanza de vida**
-
-En primer lugar, se realizó un análisis de correlación de **Pearson**.
-
-```{r Correlacion-longitud-vida}
-datos_cortados |>
-  summarize(Total_casos = n(),
-            correlacion = cor(longitud, vida))
-```
-
-```{r Corlv, include=FALSE}
-cor_lv <- datos_cortados |>
-  summarize(correlacion = cor(longitud, vida))
-```
-
-El análisis de correlación de Pearson obtuvo un coeficiente de `r round(cor_lv$correlacion, 4)`, lo que indica una asociación lineal `r ifelse(cor_lv$correlacion > 0, "positiva", "negativa")` entre la longitud y la esperanza de vida de los peces Goldfish Cometa.
-
-Posteriormente, se elaboró un diagrama de dispersión para representar ambas variables, incorporando una recta de regresión lineal y su intervalo de confianza.
-
-```{r grafico-lv, echo=FALSE, out.width="60%", fig.align='center', fig.cap="Figura 4. Relación entre la longitud y la esperanza de vida del pez cometa."}
-datos_cortados |>
-  ggplot(aes(x = longitud, y = vida)) +
-  geom_jitter(width = 0.03, height = 0.2,
-              alpha = 0.25, size = 1) +
-  ggtitle("Relación longitud y esperanza de vida") +
-  labs(x = "longitud", y = "esperanza de vida") +
-  geom_smooth(method = "lm", se = TRUE, col = "salmon")
-```
-
-Finalmente, se ajustó un modelo de regresión lineal para estudiar la relación entre la longitud y la esperanza de vida, obteniendo el coeficiente de determinación (R²) y la significación estadística de la pendiente.
-
-```{r Relacion-nivel-lv}
-modelo_lv <- lm(vida ~ longitud, data = datos_cortados)
-summary(modelo_lv)
-```
-
-```{r testcorlv, include=FALSE}
-test_cor_lv <- cor.test(datos_cortados$average_length.inches.., datos_cortados$life_span)
-```
-
-El modelo de regresión lineal presentó una pendiente de `r round(coef(modelo_lv)[2], 4)`, con un valor de significación de `r round(test_cor_lv$p.value, 4)`. Al ser `r ifelse(test_cor_lv$p.value < 0.05, "inferior al nivel de significación establecido (α = 0.05), la relación resultó estadísticamente significativa y por ello se rechaza la hipótesis nula (H0)", "superior al nivel de significación establecido (α = 0.05), la relación no resultó estadísticamente significativa y por ello no se rechaza la hipótesis nula (H0)")`.
-
-Además, R² es `r round(summary(modelo_lv)$r.squared, 4)` lo que indica que la longitud explica aproximadamente el `r round(summary(modelo_lv)$r.squared * 100, 2)` % de la variabilidad observada en la esperanza de vida.
-
-
+<!-- A modo de cierre y para facilitar la reproducibilidad del análisis, shemos añadido la información de la sesión de R y los paquetes empleados durante la compilación del informe. -->
