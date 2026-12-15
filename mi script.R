@@ -10,7 +10,7 @@ write.csv(datos_cortados, "datos_cortados.csv", row.names = FALSE)
 
 list.files()
 
-variables <- read.csv("datos_cortados.csv") (#para crear un objeto de lso datos completos)
+variables <- read.csv("datos_cortados.csv") 
   
 peso_y_esperanza <- variables |> dplyr::select(average_weight.inches.., life_span)
 
@@ -26,7 +26,6 @@ ggplot(peso_y_esperanza, aes(x = average_weight.inches.., y = life_span)) +
     title = "Relación entre el peso y la esperanza de vida",
     x = "Peso promedio",
     y = "Esperanza de vida (años)"
-  ) +
-  theme_minimal()
+  )
 
 cor.test(peso_y_esperanza$average_weight.inches.., peso_y_esperanza$life_span, method = "pearson")
