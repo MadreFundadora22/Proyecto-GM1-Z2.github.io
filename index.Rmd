@@ -489,3 +489,111 @@ print(session)
 ![](Logo_UCO.png){width="20%"}
 </div>
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+```{r preparacion-longitud-vida, include=FALSE}
+library(dplyr)
+library(ggplot2)
+
+datos_cortados <- read.csv("datos_cortados.csv")
+longitud <- datos_cortados$average_length.inches..
+vida <- datos_cortados$life_span
+```
+
+### Relación longitud con la esperanza de vida
+
+Dado que tanto la longitud como la esperanza de vida son variables cuantitativas continuas, se volvió a emplear la correlación de Pearson y un modelo de regresión lineal simple.
+
+Antes de proceder con el análisis, comprobamos si tenemos o no valores atípicos o ***outliers*** para decidir si trabajar o no con los mismos. Para ello hacemos primero un boxplot. 
+
+```{r echo=FALSE}
+variables <- read.csv("datos_cortados.csv")
+
+longitud_y_esperanza <- variables |>
+  dplyr::select(average_length.inches.., life_span)
+
+boxplot(longitud_y_esperanza$average_length.inches..,
+        main = "Outliers en longitud")
+
+boxplot(longitud_y_esperanza$life_span,
+        main = "Outliers en esperanza de vida")
+```
+
+
+Una vez comprobado que no tenemos ningún valor atípico, continuamos con el análisis.  
+
+
+**Hipótesis**
+
+- H0 (hipótesis nula): No existe una correlación estadísticamente significativa entre la longitud y la esperanza de vida de los peces Goldfish cometa.
+
+- H1 (hipótesis alternativa): Existe una correlación estadísticamente significativa entre la longitud y la esperanza de vida de los peces Goldfish cometa.
+
+**Metodología longitud y esperanza de vida**
+
+En primer lugar, se realizó un análisis de correlación de **Pearson**.
+
+```{r Correlacion-longitud-vida}
+datos_cortados |>
+  summarize(Total_casos = n(),
+            correlacion = cor(longitud, vida))
+```
+
+```{r Corlv, include=FALSE}
+cor_lv <- datos_cortados |>
+  summarize(correlacion = cor(longitud, vida))
+```
+
+El análisis de correlación de Pearson obtuvo un coeficiente de `r round(cor_lv$correlacion, 4)`, lo que indica una asociación lineal `r ifelse(cor_lv$correlacion > 0, "positiva", "negativa")` entre la longitud y la esperanza de vida de los peces Goldfish Cometa.
+
+Posteriormente, se elaboró un diagrama de dispersión para representar ambas variables, incorporando una recta de regresión lineal y su intervalo de confianza.
+
+```{r grafico-lv, echo=FALSE, out.width="60%", fig.align='center', fig.cap="Figura 4. Relación entre la longitud y la esperanza de vida del pez cometa."}
+datos_cortados |>
+  ggplot(aes(x = longitud, y = vida)) +
+  geom_jitter(width = 0.03, height = 0.2,
+              alpha = 0.25, size = 1) +
+  ggtitle("Relación longitud y esperanza de vida") +
+  labs(x = "longitud", y = "esperanza de vida") +
+  geom_smooth(method = "lm", se = TRUE, col = "salmon")
+```
+
+Finalmente, se ajustó un modelo de regresión lineal para estudiar la relación entre la longitud y la esperanza de vida, obteniendo el coeficiente de determinación (R²) y la significación estadística de la pendiente.
+
+```{r Relacion-nivel-lv}
+modelo_lv <- lm(vida ~ longitud, data = datos_cortados)
+summary(modelo_lv)
+```
+
+```{r testcorlv, include=FALSE}
+test_cor_lv <- cor.test(datos_cortados$average_length.inches.., datos_cortados$life_span)
+```
+
+El modelo de regresión lineal presentó una pendiente de `r round(coef(modelo_lv)[2], 4)`, con un valor de significación de `r round(test_cor_lv$p.value, 4)`. Al ser `r ifelse(test_cor_lv$p.value < 0.05, "inferior al nivel de significación establecido (α = 0.05), la relación resultó estadísticamente significativa y por ello se rechaza la hipótesis nula (H0)", "superior al nivel de significación establecido (α = 0.05), la relación no resultó estadísticamente significativa y por ello no se rechaza la hipótesis nula (H0)")`.
+
+Además, R² es `r round(summary(modelo_lv)$r.squared, 4)` lo que indica que la longitud explica aproximadamente el `r round(summary(modelo_lv)$r.squared * 100, 2)` % de la variabilidad observada en la esperanza de vida.
+
+
