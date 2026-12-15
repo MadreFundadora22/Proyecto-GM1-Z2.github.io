@@ -1,6 +1,6 @@
 ---
 title: "PREDICCIÓN DE LA ESPERANZA DE VIDA DEL PEZ COMETA DORADO"
-author: "Lucía Bolívar Pérez | María González Martín | Sofía Ibarra Andreu | María Torres Fernández"
+author: "Lucía Bolivar Pérez\ María González Martín\ Sofía Ibarra Andreu\ María Torres Fernández"
 date: "2026-12-16"
 output: 
   html_document:
@@ -47,14 +47,11 @@ Las condiciones óptimas incluyen:
 
 Debido a estas características, resulta muy interesante estudiar cómo determinados factores individuales pueden estar relacionados con la esperanza de vida de esta especie. Por ello, a continuación, se analizarán diferentes variables.
 
-
-```{r datos, include=FALSE}
-datos <- read.csv("fish_data.csv")
-```
-
 La siguiente tabla muestra los diez primeros registros del conjunto de datos `fish_data` que va a analizarse.
 
 ```{r tabla-datos, echo=FALSE}
+datos <- read.csv("fish_data.csv")
+
 knitr::kable(head(datos, 10),
   caption = "Tabla 1. Primeras diez filas del dataset ", 
   align = 'c')
@@ -83,7 +80,7 @@ Los analisis realizados incluyen:
 - Regresión lineal simple.
 - Prueba de Kruskal-Wallis.
 
-# Resultados
+# Análisis y resultados
 
 ## pH
 ```{r estaditicos-ph, include=FALSE}
@@ -254,7 +251,216 @@ El modelo de regresión lineal presentó una pendiente negativa de `r round(coef
 Además, R² es `r round(summary(modelo2)$r.squared, 4)` lo que indica que el pH explica aproximadamente el `r round(summary(modelo2)$r.squared * 100, 2)` % de la variabilidad observada en la esperanza de vida.
 
 
+## Hábitat
+### Relación de hábitat con la esperanza de vida.
+Antes de realizar cualquier comparación, se debe tener en cuenta qué tipo de variables son. 
+
+- Hábitat (`habitat`) : variable categórica.
+- Esperanza de vida (`life_span`) : variable cuantitativa continua.
+
+**Hipótesis**
+
+**- H0 (hipótesis nula):** No existen diferencias estadísticamente significativas en la esperanza de vida entre los distintos hábitats.
+
+**- H1 (hipótesis alternativa):** Existen diferencias estadísticamente significativas en la esperanza de vida entre los distintos hábitats.
+
+
+**Metodología life_span y habitat**\
+Se utiliza el **boxplot** como una forma visual y resumen para iniciar con el análisis estadístico. 
+
+<!-- En estas se pueden ver el tamaño de muestra, las medianas, la dispersión en los rangos intercuartílicos y los valores atípicos de la esperanza de vida en cada uno de los distintos hábitats.  -->
+
+```{r porcentaje y N en cada habitat, echo=FALSE}
+datos_cortados |> 
+  group_by(habitat) |> 
+  summarise(N = n()) |> 
+  mutate(percent = scales::percent(N / sum(N)))
+```
+
+```{r Boxplot habitat-life_span, echo=FALSE, out.width="60%", fig.align='center', fig.cap= "Figura 4. Relación entre hábitat y esperanza de vida del pez cometa."}
+datos_cortados |> 
+  ggplot(aes(x = habitat, y = life_span, color = habitat)) +
+  geom_boxplot(show.legend = TRUE, outliers = TRUE) +
+  labs(title = "Life span distribution", x = "", y = "life_span")
+```
+
+```{r, include=FALSE}
+datos_cortados |> 
+  select(habitat, life_span) |>
+  summary()
+```
+
+```{r, echo=FALSE}
+datos_cortados |> 
+  group_by(habitat) |> 
+  summarise(
+    n = n(),
+    media = mean(life_span, na.rm = TRUE),
+    sd = sd(life_span, na.rm = TRUE),
+    mediana = median(life_span, na.rm = TRUE),
+    iqr = IQR(life_span, na.rm = TRUE),
+    min = min(life_span, na.rm = TRUE),
+    max = max(life_span, na.rm = TRUE))
+```
+
+
+Hecho este primer análisis, se tendría que elegir entre una prueba paramétrica o no paramétrica. Para esto, necesitamos primero hacer una prueba como Shapiro-Wilk, el cual con muestras grandes, incluso pequeñas desviaciones pueden dar un p valor < 0,05. 
+
+**-Hipótesis nula(H0).** Los datos de esperanza dentro del hábitat siguen una distribución normal.\
+**-Hipótesis alternativa (H1).** Los datos de esperanza de vida dentro del hábitat no siguen una distribución normal
+
+```{r Shapiro Test, echo=FALSE}
+by(datos_cortados$life_span, datos_cortados$habitat, shapiro.test)
+```
+
+Esta prueba se aplicó en cada categoría de hábitat para comprobar si los datos seguían una distribución normal.
+
+Los p-valores han resultado inferiores a 0,05 debido a la alta sensibilidad de la prueba a muestras de gran tamaño, pero los estadísticos W cercanos a 1 nos indican que hay una distribución simétrica. De forma visual, se puede ver en la simetría del boxplot.\
+
+<!-- Para ver si los datos tienen un ajuste normal alto, se mira W, la cual si es cercana a uno se dice que la forma general se parece a una distribución normal.  -->
+
+<!-- Los valores de p podrían ser tan bajos debido al tamaño de muestra de cada uno de los hábitats (entre 385 y 418) -->
+
+
+Antes de realizar el ANOVA, se tiene que hacer otra prueba que para ver si las varianzas son homogéneas, por lo que se hace la prueba de homocedasticidad de Levene.
+
+H0. Las varianzas de la esperanza de vida son iguales en los distintos hábitats 
+H1. La varianza es distinta en al menos un hábitat respecto al resto.
+
+Acto seguido, se realizó la prueba de homogeneidad de varianzas de Levene para verificar que la varianza de la esperanza de vida sea similar en todos los hábitats.
+
+```{r Levene Test, warning=FALSE, echo=FALSE}
+lev <- leveneTest(life_span ~ habitat, data = datos_cortados)
+summary(lev)
+p_lev  <- lev$`Pr(>F)`[1]
+```
+
+El resultado muestra que no existen diferencias significativas entre las varianzas de los grupos ya que el p-valor es `r round(p_lev, 3)`.
+
+Después, tras comprobar la homogeneidad de varianzas y contar con un tamaño de muestra elevado, se utiliza un modelo ANOVA para contrastar la hipótesis nula frente a la alternativa.
+
+```{r modelo ANOVA, echo=FALSE}
+modelo_anova <- aov(life_span ~ habitat, data = datos_cortados)
+summary(modelo_anova)
+p_anova <- summary(modelo_anova)[[1]][["Pr(>F)"]][1]
+```
+
+El modelo indicó que la variabilidad entre hábitats es **atribuible al azar**, no a un efecto real del entorno, el cual está explicado por el valor *p = `r round(summary(modelo_anova)[[1]][["Pr(>F)"]][1], 3)`.*\
+
+**Por lo tanto, no hay diferencias estadísticamente significativas en la esperanza de vida entre los cinco hábitats evaluados.**
+
+## Peso
+
+```{r estaditicos-peso, include=FALSE}
+
+variables <- read.csv("datos_cortados.csv") 
+
+summary_peso <- variables |>
+  summarize(peso_mean = mean(average_weight.inches..),
+            peso_median = median(average_weight.inches..),
+            peso_sd = sd(average_weight.inches..),
+            peso_max = max(average_weight.inches..),
+            peso_min = min(average_weight.inches..))
+
+summary_peso
+```
+
+Comprobamos el comportamiento de la variable peso `average_weight.inches..` en el conjunto de datos analizado. 
+
+- Un valor mínimo de `r round(summary_peso$peso_min, 2)`.
+- Un valor máximo de `r round(summary_peso$peso_max, 2)`.
+- Una media de `r round(summary_peso$peso_mean, 2)`.
+- Una mediana de `r round(summary_peso$peso_median, 2)` (con una desviación típica de `r round(summary_peso$peso_sd, 2)`). 
+
+Esto nos permite contextualizar las diferencias de peso antes de realizar los distintos análisis
+
+### Relación peso y esperanza de vida
+
+Antes de proceder con el análisis, es conveniente comprobar si tenemos o no valores atípicos o ***outliers*** para decidir si trabajar o no con los mismos. Para ello hacemos primero un boxplot. 
+
+```{r echo=FALSE}
+variables <- read.csv("datos_cortados.csv") 
+  
+peso_y_esperanza <- variables |> dplyr::select(average_weight.inches.., life_span)
+
+boxplot(peso_y_esperanza$average_weight.inches.., main = "outliers en peso")
+```
+
+Una vez comprobado que no tenemos ningún valor atípico, continuamos con el análisis. En este caso, se evaluará cómo y en qué proporción afecta el peso a la esperanza de vida de la especie goldfish cometa. 
+
+Para ello se desarrollarán dos hipótesis: 
+
+**Hipótesis nula (H0):** El peso no guarda una relación estadísticamente significativa con la esperanza de vida
+    
+**Hipótesis alternativa (H1):** El peso influye significativamente en la esperanza de vida
+
+Se utiliza un gráfico de dispersión para comprobar la correlación existente entre el peso de los peces y la esperanza de vida. 
+
+```{r grafico-peso-esperanza-vida, echo=FALSE, out.width="60%", fig.align='center', fig.cap="Figura 4. Correlación peso y esperanza de vida."}
+library("ggplot2")
+
+ggplot(peso_y_esperanza, aes(x = average_weight.inches.., y = life_span)) +
+  geom_point(alpha = 0.4, color = "steelblue") +  
+  geom_smooth(method = "lm", color = "darkred") +      
+  labs(
+    title = "Relación entre el peso y la esperanza de vida",
+    x = "Peso promedio",
+    y = "Esperanza de vida (años)") 
+```
+
+Al ser dos variables cuantitativas utilizamos el test de correlación de Pearson, que nos permite evaluar la fuerza y sentido de una poisble relación lineal entre las variables
+
+```{r include=FALSE}
+cor.test(peso_y_esperanza$average_weight.inches.., peso_y_esperanza$life_span, method = "pearson")
+```
+
+Se obtuvo un coeficiente de correlacion de Pearson de *r = 0,0349* y un valor de *p-value = 0,1187*. De forma que no podemos rechazar la hipótesis nula ya que el valor de p es mayor de 0,05. Por tanto, no se encuentra relación lineal estadísticamente significativa entre el peso y la esperanza de vida de los ejemplares. 
+
+
+### Correlación entre peso y longitud
+
+Aunque el objetivo principal de nuestro trabajo es evaluar como afectan las distintas variables a la esperanza de vida del pez goldfish, resulta interesante analizar la posible relación entre el peso y la longitud de los ejemplares. Ya que desde un punto de vista biológico se asume que ambas guardan una relación positiva directa. Además, desde un punto de vista estadístico podemos evaluar si ambas son redundantes, es decir, si nos aportan información eqivalente. 
+
+Para ello planteamos dos hipótesis:
+
+**Hipótesis nula (H0):** El peso no guarda una relación estadísticamente significativa con la longitud
+    
+**Hipótesis alternativa (H1):** El peso guarda una correlación positiva directa con la longitud
+
+```{r peso_y_altura, include=FALSE}
+peso_y_altura <- variables |> dplyr::select(average_weight.inches.., average_length.inches..)
+```
+
+
+```{r grafico-peso-altura, echo=FALSE, out.width="60%", fig.align='center', fig.cap="Figura 5. Correlación peso y longitud."}
+
+peso_y_altura <- variables |> dplyr::select(average_weight.inches.., average_length.inches..)
+
+ggplot(peso_y_altura, aes(x = average_weight.inches.., y = average_length.inches.. )) +
+  geom_point(alpha = 0.4, color = "steelblue") +      
+  geom_smooth(method = "lm", color = "darkred") +      
+  labs(
+    title = "Relación entre el peso y la longitud",
+    x = "Peso promedio",
+    y = "Longitud (pulgadas)")
+
+```
+
+Al ser dos variables cuantitativas aplicamos de nuevo el test de correlación de Pearson. 
+
+```{r include=FALSE}
+cor.test(peso_y_altura$average_weight.inches.., peso_y_altura$average_length.inches.., method = "pearson")
+```
+
+Se obtuvo un coeficiente de correlación de Pearson *r = 0,0295* y un valor de *p-value = 0,1865*. Estadísticamente hablando, no podríamos rechazar la hipótesis nula ya que el valor de p es mayor de 0,05. Pero lo que nos dice la biología es que esta relación positiva existe, por lo tanto es razonable pensar que había anomalías en los datos o algún error en el procedimiento. 
+
+En este caso, si nos vamos a la página web de donde originalmente hemos obtenido el dataset y leemos atentamente, encontramos - cito textualmente -, la siguiente nota: ***Note: This dataset is synthetically crafted based on real records*** lo que sugiere que, aunque los valores han sido creados dentro de un rango biológicamente correcto, no se han tenido en cuenta las relaciones biológicas preestablecidas de forma natural entre las diferentes variables. Por lo tanto, este resultado es estadísticamente correcto, pero no refleja la realidad biológica. 
+
+
 # Conclusión
+A partir del análisis estadístico realizado sobre las distintas variables morfológicas y ambientales, podemos concluir que la esperanza de vida del pez cometa dorado (***Carassius auratus***) es un fenónmeno complejo y multifactorial, ya que ningún análisis por sí solo demuestra la longevidad de los ejemplares. 
+
+Los modelos y pruebas evaluados muestran relaciones débiles o estadísticamente no significativas, lo que biológicamente respalda la idea de que como especie, la superviviencia depende de la interacción de numerosos factores más que de el efecto aislado de las variables. 
 
 # Referencias bibliográficas
 
