@@ -97,7 +97,8 @@ Los analisis realizados incluyen:
 ## pH
 ```{r estaditicos-ph, include=FALSE}
 summary_ph <- datos_cortados |>
-  summarize(ph_mean = mean(ph_of_water),
+  summarize(n.ocurr= n(), 
+            ph_mean = mean(ph_of_water),
             ph_median = median(ph_of_water),
             ph_sd = sd(ph_of_water),
             ph_max = max(ph_of_water),
@@ -109,6 +110,7 @@ Antes de entrar en las comparaciones, conviene observar cómo se comporta el pH 
 
 Presenta:
 
+- Un total de casos de `r summary_ph$n.ocurr`.
 - Un valor mínimo de `r round(summary_ph$ph_min, 2)`.
 - Un valor máximo de `r round(summary_ph$ph_max, 2)`.
 - Una media de `r round(summary_ph$ph_mean, 2)`.
@@ -126,9 +128,9 @@ Por tanto, aquí no utilizariamos una correlación de Pearson ya que lo que quer
 
 **Hipótesis**
 
-- Hipótesis nula (H0)): No existen diferencias estadísticamente significativas en el pH del agua entre los distintos tipos de hábitat.
+- Hipótesis nula (H0): No existen diferencias estadísticamente significativas en el pH del agua entre los distintos tipos de hábitat.
 
-- Hipótesis alternativa (H1)): Existen diferencias estadísticamente significativas en el pH del agua entre al menos dos tipos de hábitat.
+- Hipótesis alternativa (H1): Existen diferencias estadísticamente significativas en el pH del agua entre al menos dos tipos de hábitat.
 
 **Metodología pH y habitat**
 
@@ -163,7 +165,7 @@ Dado que tanto el pH del agua como la esperanza de vida son variables cuantitati
 
 **Hipótesis** 
 
-- Hipótesis nula (H0)): No existe una correlación estadísticamente significativa entre el pH del agua y la esperanza de vida de los peces Goldfish cometa.
+- Hipótesis nula (H0): No existe una correlación estadísticamente significativa entre el pH del agua y la esperanza de vida de los peces Goldfish cometa.
 
 - Hipótesis alternativa (H1): Existe una correlación estadísticamente significativa entre el pH del agua y la esperanza de vida de los peces Goldfish cometa.
 
@@ -604,7 +606,19 @@ Los modelos y pruebas evaluados muestran relaciones débiles o estadísticamente
 <div align="center">
 ![](Logo_UCO.png){width="20%"}
 </div>
+```{verbatim}
+<div align="center">
+![](Logo_UCO.png){width="20%"}
+</div>
+```
 
+```{verbatim}
+>style>
+  body {
+    background-color: #f2efe9
+  }
+</style>
+```
 # Información de la sesión
 
 A continuación se muestra la información de la sesión de R utilizada para generar el documento.
