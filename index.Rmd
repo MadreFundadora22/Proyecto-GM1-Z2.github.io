@@ -606,7 +606,19 @@ Los modelos y pruebas evaluados muestran relaciones débiles o estadísticamente
 <div align="center">
 ![](Logo_UCO.png){width="20%"}
 </div>
+```{verbatim}
+<div align="center">
+![](Logo_UCO.png){width="20%"}
+</div>
+```
 
+```{verbatim}
+>style>
+  body {
+    background-color: #f2efe9
+  }
+</style>
+```
 # Información de la sesión
 
 A continuación se muestra la información de la sesión de R utilizada para generar el documento.
