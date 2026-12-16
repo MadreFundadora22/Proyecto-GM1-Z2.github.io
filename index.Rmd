@@ -1,6 +1,6 @@
 ---
 title: "PREDICCIÓN DE LA ESPERANZA DE VIDA DEL PEZ COMETA DORADO"
-author: "Lucía Bolivar Pérez| María González Martín| Sofía Ibarra Andreu| María Torres Fernández"
+author: "Lucía Bolívar Pérez, María González Martín, Sofía Ibarra Andreu y María Torres Fernández"
 date: "`r Sys.Date()`"
 output: 
   html_document:
@@ -34,9 +34,9 @@ knitr::write_bib(c(.packages(), 'knitr','ggplot2','dplyr','car'), 'libraries.bib
 ```
 
 # Introducción
-El pez dorado cometa (***Carassius auratus***), también concocido como Goldfish Cometa, es un pez que se originó en Estados Unidos a partir del pez dorado común. 
+El pez dorado cometa (***Carassius auratus***), también conocido como Goldfish Cometa, es un pez que se originó en Estados Unidos a partir del pez dorado común. 
 
-Por una parte, se caracteriza por presentar una amplia gama de coloraciones y un cuerpo alargado con una de cola caudal larga y única. En cuanto a su tamaño, normalmente crece hasta una longitud de 30 centímetros cuando se encuentra en condiciones óptimas.
+Por una parte, se caracteriza por presentar una amplia gama de coloraciones y un cuerpo alargado con una aleta caudal larga y única. En cuanto a su tamaño, normalmente crece hasta una longitud de 30 centímetros cuando se encuentra en condiciones óptimas.
 
 <!-- Aquí hemos usado la IA para aprender a como centrar una imagen. Nos ha ayudado y enseñado la etiqueta div que funciona como una caja invisible para agrupar elementos y darles formato, aquí la usamos con align="center" para centrar el logo -->
 
@@ -53,7 +53,6 @@ Las condiciones óptimas incluyen:
 
 - Temperatura: 18–22°C
 - pH: 6.5–8.0
-- Volumen mínimo: 150 ml
 
 Debido a estas características, resulta muy interesante estudiar cómo determinados factores individuales pueden estar relacionados con la esperanza de vida de esta especie. Por ello, a continuación, se analizarán diferentes variables.
 
@@ -72,7 +71,7 @@ Para elaborar este informe se ha utilizado el software R [@R-base] y los paquete
 
 Además, se ha utilizado el dataset obtenido a partir de la página web [Kaggle](https://www.kaggle.com/datasets/stealthtechnologies/predict-lifespan-of-a-comet-goldfish/data).
 
-Posteriormente, descartamos género `Gender` y el color `color`. El género se descarta por presentar valores perdidos y el color por tratarse de un rasgo fenotípico con numerosas categorías que no guarda una relación fisiológica directa con la esperanza de vida. Tras esto mediante el siguiente código se van a seleccionar las variables a tener en cuenta.
+Posteriormente, descartamos [género]{style="color:red; font-family:Verdana; font-size:15px;"} `Gender` y el [color]{style="color:red; font-family:Verdana; font-size:15px;"} `color`. El género se descarta por presentar valores perdidos y el color por tratarse de un rasgo fenotípico con numerosas categorías que no guarda una relación fisiológica directa con la esperanza de vida. Tras esto mediante el siguiente código se van a seleccionar las variables a tener en cuenta.
 
 ```{r datoscortados, include=TRUE}
 datos_cortados <- datos |> 
@@ -90,7 +89,7 @@ Los analisis realizados incluyen:
 - Regresión lineal simple.
 - Prueba de Kruskal-Wallis.
 - Prueba de Shapiro.
-- Prueba de Leneve.
+- Prueba de Levene.
 - ANOVA.
 
 # Análisis y resultados
@@ -164,7 +163,7 @@ Dado que tanto el pH del agua como la esperanza de vida son variables cuantitati
 
 **Hipótesis** 
 
-- Hipótesis nula (H0)): No existe una correlación estadísticamente sigificativa entre el pH del agua y la esperanza de vida de los peces Goldfish cometa.
+- Hipótesis nula (H0)): No existe una correlación estadísticamente significativa entre el pH del agua y la esperanza de vida de los peces Goldfish cometa.
 
 - Hipótesis alternativa (H1): Existe una correlación estadísticamente significativa entre el pH del agua y la esperanza de vida de los peces Goldfish cometa.
 
@@ -187,11 +186,11 @@ cor_ph <- datos_cortados |>
 
 El análisis de correlación de Pearson obtuvo un coeficiente de `r round(cor_ph, 4)`, lo que indica una asociación lineal negativa entre el pH del agua y la esperanza de vida de los peces Goldfish Cometa. Por tanto, los resultados muestran que ambas variables presentan una relación lineal muy débil.
 
-<!-- Aquí he realizado uso de la IA ya que habiamos realizado una regresión pero al presentar un total de 2000 individuos, se veía como una nube de puntos difusa. De forma que para ver otro tipo de gráficos que pudieran representar estó de forma visual y entendible me ha recomendado el mapa de densidad. Posteriormente será usado en más análisis -->
+<!-- Aquí he realizado uso de la IA ya que habiamos realizado una regresión pero al presentar un total de 2000 individuos, se veía como una nube de puntos difusa. De forma que para ver otro tipo de gráficos que pudieran representar estó de forma visual y entendible me ha recomendado el mapa de densidad. Añade geom_bin2d(bins = 25) divide el plano en una cuadrícula de 25 intervalos por eje para agrupar los puntos en celdas rectangulares y evitar que se superpongan, contando cuántas observaciones caen dentro de cada zona, scale_fill_viridis_c(name = "Nº de casos") asigna a cada celda un color de la paleta continua Viridis según su frecuencia (de menor a mayor densidad de datos) y etiqueta la leyenda resultante como "Nº de casos" para indicar exactamente cuántas observaciones representa cada tono de color y theme minimal que limpia el aspecto general del gráfico para que los datos destaquen más. Posteriormente será usado en más análisis.-->
 
 Posteriormente, se elaboró un mapa de densidad que permite observar cómo se concentran los registros mediante celdas coloreadas según el número de casos, mientras que la línea blanca de tendencia superpuesta facilita comprobar visualmente la ausencia de una pendiente marcada entre ambas variables.
 
-```{r grafico-ph-vida-md, echo=FALSE, out.width="60%", fig.align='center', fig.cap="Figura 2. Relación entre el pH del agua y la esperanza de vida del pez cometa."}
+```{r grafico-ph-vida-md, echo=TRUE, out.width="60%", fig.align='center', fig.cap="Figura 2. Relación entre el pH del agua y la esperanza de vida del pez cometa."}
 ggplot(datos_cortados, aes(x = ph_of_water, y = life_span)) +
   geom_bin2d(bins = 25) +
   scale_fill_viridis_c(name = "Nº de casos") +
@@ -228,7 +227,7 @@ Dado que tanto el pH del agua como la longitud son variables cuantitativas conti
 
 **Hipótesis** 
 
-- Hipótesis nula (H0): No existe una correlación estadísticamente sigificativa entre el pH del agua y la longitud de los peces Goldfish cometa.
+- Hipótesis nula (H0): No existe una correlación estadísticamente significativa entre el pH del agua y la longitud de los peces Goldfish cometa.
 
 - Hipótesis alternativa (H1): Existe una correlación estadísticamente significativa entre el pH del agua y la longitud de los peces Goldfish cometa.
 
@@ -277,7 +276,7 @@ test_cor_ph_lg <- cor.test(datos_cortados$ph_of_water, datos_cortados$average_le
 
 El modelo de regresión lineal presentó una pendiente negativa de `r round(coef(modelo2)[2], 4)`, con un valor de significación de `r round(test_cor_ph_lg$p.value, 4)`. Al ser superior al nivel de significación establecido (α = 0,05), la relación no resultó estadísticamente significativa y por ello no se rechaza la hipótesis nula (H0).
 
-Además, R² es `r round(summary(modelo2)$r.squared, 4)` lo que indica que el pH explica aproximadamente el `r round(summary(modelo2)$r.squared * 100, 2)` % de la variabilidad observada en la esperanza de vida.
+Además, R² es `r round(summary(modelo2)$r.squared, 4)` lo que indica que el pH explica aproximadamente el `r round(summary(modelo2)$r.squared * 100, 2)` % de la variabilidad observada en la longitud.
 
 ## Longitud
 
@@ -298,11 +297,19 @@ variables <- read.csv("datos_cortados.csv")
 longitud_y_esperanza <- variables |>
   dplyr::select(average_length.inches.., life_span)
 
+```
+
+```{r echo=FALSE, out.width="60%", fig.align='center', fig.cap="Figura 4. Distribución y valores atípicos de la longitud promedio"}
 boxplot(longitud_y_esperanza$average_length.inches..,
-        main = "Outliers en longitud")
+        main = "Outliers en longitud",
+        ylab = "Longitud promedio (pulgadas)")
+```
+
+```{r echo=FALSE, out.width="60%", fig.align='center', fig.cap="Figura 5. Distribución y valores atípicos de la esperanza de vida."}
 
 boxplot(longitud_y_esperanza$life_span,
-        main = "Outliers en esperanza de vida")
+        main = "Outliers en esperanza de vida",
+        ylab = "Esperanza de vida (años)")
 ```
 
 Una vez comprobado que no tenemos ningún valor atípico, continuamos con el análisis.  
@@ -333,7 +340,7 @@ El análisis de correlación de Pearson obtuvo un coeficiente de `r round(cor_lv
 
 Posteriormente, se elaboró un diagrama de dispersión para representar ambas variables, incorporando una recta de regresión lineal y su intervalo de confianza.
 
-```{r grafico-lv-md, echo=FALSE, out.width="60%", fig.align='center', fig.cap="Figura 4. Relación entre la longitud y la esperanza de vida del pez cometa."}
+```{r grafico-lv-md, echo=FALSE, out.width="60%", fig.align='center', fig.cap="Figura 6. Relación entre la longitud y la esperanza de vida del pez cometa."}
 datos_cortados |>
 ggplot(aes(x = longitud, y = vida)) +
   geom_bin2d(bins = 25) +
@@ -388,7 +395,7 @@ datos_cortados |>
   mutate(percent = scales::percent(N / sum(N)))
 ```
 
-```{r Boxplot habitat-life_span, echo=FALSE, out.width="60%", fig.align='center', fig.cap= "Figura 4. Relación entre hábitat y esperanza de vida del pez cometa."}
+```{r Boxplot habitat-life_span, echo=FALSE, out.width="60%", fig.align='center', fig.cap= "Figura 7. Relación entre hábitat y esperanza de vida del pez cometa."}
 datos_cortados |> 
   ggplot(aes(x = habitat, y = life_span, color = habitat)) +
   geom_boxplot(show.legend = TRUE, outliers = TRUE) +
@@ -495,7 +502,13 @@ variables <- read.csv("datos_cortados.csv")
   
 peso_y_esperanza <- variables |> dplyr::select(average_weight.inches.., life_span)
 
-boxplot(peso_y_esperanza$average_weight.inches.., main = "outliers en peso")
+```
+
+```{r echo=FALSE, out.width="60%", fig.align='center', fig.cap="Figura 8. Distribución y valores atípicos del peso."}
+
+boxplot(peso_y_esperanza$average_weight.inches..,
+        main = "outliers en peso",
+        ylab = "Peso")
 ```
 
 Una vez comprobado que no tenemos ningún valor atípico, continuamos con el análisis. En este caso, se evaluará cómo y en qué proporción afecta el peso a la esperanza de vida de la especie goldfish cometa. 
@@ -508,7 +521,7 @@ Para ello se desarrollarán dos hipótesis:
 
 Se utiliza un gráfico de dispersión para comprobar la correlación existente entre el peso de los peces y la esperanza de vida. 
 
-```{r grafico-peso-esperanza-vida, echo=FALSE, out.width="60%", fig.align='center', fig.cap="Figura 4. Correlación peso y esperanza de vida."}
+```{r grafico-peso-esperanza-vida, echo=FALSE, out.width="60%", fig.align='center', fig.cap="Figura 9. Correlación peso y esperanza de vida."}
 library("ggplot2")
 
 ggplot(peso_y_esperanza, aes(x = average_weight.inches.., y = life_span)) +
@@ -520,7 +533,7 @@ ggplot(peso_y_esperanza, aes(x = average_weight.inches.., y = life_span)) +
     y = "Esperanza de vida (años)") 
 ```
 
-Al ser dos variables cuantitativas utilizamos el test de correlación de Pearson, que nos permite evaluar la fuerza y sentido de una poisble relación lineal entre las variables
+Al ser dos variables cuantitativas utilizamos el test de correlación de Pearson, que nos permite evaluar la fuerza y sentido de una posible relación lineal entre las variables
 
 ```{r include=FALSE}
 cor.test(peso_y_esperanza$average_weight.inches.., peso_y_esperanza$life_span, method = "pearson")
@@ -531,20 +544,20 @@ Se obtuvo un coeficiente de correlacion de Pearson de *r = 0,0349* y un valor de
 
 ### Correlación entre peso y longitud
 
-Aunque el objetivo principal de nuestro trabajo es evaluar como afectan las distintas variables a la esperanza de vida del pez goldfish, resulta interesante analizar la posible relación entre el peso y la longitud de los ejemplares. Ya que desde un punto de vista biológico se asume que ambas guardan una relación positiva directa. Además, desde un punto de vista estadístico podemos evaluar si ambas son redundantes, es decir, si nos aportan información eqivalente. 
+Aunque el objetivo principal de nuestro trabajo es evaluar como afectan las distintas variables a la esperanza de vida del pez goldfish, resulta interesante analizar la posible relación entre el peso y la longitud de los ejemplares. Ya que desde un punto de vista biológico se asume que ambas guardan una relación positiva directa. Además, desde un punto de vista estadístico podemos evaluar si ambas son redundantes, es decir, si nos aportan información equivalente. 
 
 Para ello planteamos dos hipótesis:
 
-- Hipótesis nula (H0): El peso no guarda una relación estadísticamente significativa con la longitud
+- Hipótesis nula (H0): El peso no guarda una relación estadísticamente significativa con la longitud.
     
-- Hipótesis alternativa (H1): El peso guarda una correlación positiva directa con la longitud
+- Hipótesis alternativa (H1): El peso guarda una correlación positiva directa con la longitud.
 
 ```{r peso_y_altura, include=FALSE}
 peso_y_altura <- variables |> dplyr::select(average_weight.inches.., average_length.inches..)
 ```
 
 
-```{r grafico-peso-altura, echo=FALSE, out.width="60%", fig.align='center', fig.cap="Figura 5. Correlación peso y longitud."}
+```{r grafico-peso-altura, echo=FALSE, out.width="60%", fig.align='center', fig.cap="Figura 10. Correlación peso y longitud."}
 
 peso_y_altura <- variables |> dplyr::select(average_weight.inches.., average_length.inches..)
 
@@ -570,9 +583,9 @@ En este caso, si nos vamos a la página web de donde originalmente hemos obtenid
 
 
 # Conclusión
-A partir del análisis estadístico realizado sobre las distintas variables morfológicas y ambientales, podemos concluir que la esperanza de vida del pez cometa dorado (***Carassius auratus***) es un fenónmeno complejo y multifactorial, ya que ningún análisis por sí solo demuestra la longevidad de los ejemplares. 
+A partir del análisis estadístico realizado sobre las distintas variables morfológicas y ambientales, podemos concluir que la esperanza de vida del pez cometa dorado (***Carassius auratus***) es un fenómeno complejo y multifactorial, ya que ningún análisis por sí solo demuestra la longevidad de los ejemplares. 
 
-Los modelos y pruebas evaluados muestran relaciones débiles o estadísticamente no significativas, lo que biológicamente respalda la idea de que como especie, la superviviencia depende de la interacción de numerosos factores más que de el efecto aislado de las variables. 
+Los modelos y pruebas evaluados muestran relaciones débiles o estadísticamente no significativas, lo que biológicamente respalda la idea de que como especie, la supervivencia depende de la interacción de numerosos factores más que de el efecto aislado de las variables. 
 
 # Referencias bibliográficas
 
